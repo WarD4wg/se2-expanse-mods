@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Screen OS demo</title>
+<meta name="claude:search" content="Playable demo of a touchscreen operating system for Space Engineers 2 ship screens. Click tiles, open apps, add widgets and switch screen layouts. Dark sci-fi console look.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=Share+Tech+Mono&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#101315}
+a{color:#9fb3c8}a:hover{color:#d6e2ee}
+button{font:inherit;border:0;margin:0;padding:0;background:none;color:inherit;cursor:pointer;text-align:inherit}
+input{font:inherit}
+.hb:hover{box-shadow:inset 0 0 0 3px var(--hov) !important;color:var(--hov) !important;--edge:var(--hov) !important;--ew:3px !important}
+.seg:hover{background:#2a3036}
+.os ::-webkit-scrollbar{width:6px}.os ::-webkit-scrollbar-thumb{background:var(--line)}
+</style>
+
+<style>html,body{overflow:hidden}#dc-root>div{min-height:0!important}</style>
+</head><body>
+<div id="dc-root"></div>
+<template id="dc-tpl">
+<div style="min-height: 100vh; box-sizing: border-box; padding: 28px 32px 48px; font-family: Inter, system-ui, sans-serif; color: #d9e1e8; background: #101315">
+<div style="max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; color: #f1f5f8">Screen OS mockup</h1>
+<p style="margin: 0; font-size: 14px; color: #9aa7b2">Drawn with the in-game sizes and units. Mouse = the in-game pointer, right click = back.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #8b98a4">SCREEN</span>
+<div style="display: flex; background: #1b2024; border-radius: 8px; padding: 3px; gap: 3px">
+<sc-for list="{{presets}}" as="p" hint-placeholder-count="2"><button class="seg" onClick="{{p.click}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #8b98a4">STYLE</span>
+<div style="display: flex; background: #1b2024; border-radius: 8px; padding: 3px; gap: 3px">
+<sc-for list="{{styles}}" as="p" hint-placeholder-count="3"><button class="seg" onClick="{{p.click}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+</div></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #8b98a4">TEXT SCALE</span>
+<div style="display: flex; background: #1b2024; border-radius: 8px; padding: 3px; gap: 3px">
+<sc-for list="{{scales}}" as="p" hint-placeholder-count="4"><button class="seg" onClick="{{p.click}}" style="{{p.style}}">{{p.label}}</button></sc-for>
+</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<div style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; color: #8b98a4">{{mainCaption}}</div>
+<div class="os" style="{{M.sOuter}}" onContextMenu="{{back}}">
+<div style="{{M.sInner}}">
+<div style="{{M.sHeader}}">
+<div style="flex: 1; min-width: 0">
+<div style="{{M.sName}}">{{M.name}}</div>
+<div style="{{M.sCrumb}}"><span style="{{M.sOnline}}">ONLINE</span>   ›   {{M.grid}}   ›   {{M.name}}</div>
+</div>
+<sc-for list="{{M.icons}}" as="ic" hint-placeholder-count="3"><button class="hb" aria-label="{{ic.label}}" onClick="{{ic.click}}" style="{{ic.style}}"><svg viewBox="0 0 24 24" style="{{ic.sSvg}}" aria-hidden="true"><path d="{{ic.d}}" fill="currentColor" fill-rule="evenodd"></path></svg></button></sc-for>
+</div>
+<sc-if value="{{M.decor}}" hint-placeholder-val="{{ true }}"><div style="{{M.sStripe}}"></div></sc-if>
+<sc-if value="{{M.showChips}}" hint-placeholder-val="{{ false }}">
+<div style="{{M.sChipRow}}">
+<div style="{{M.sChipLabel}}">SCREEN</div>
+<sc-for list="{{M.chips}}" as="c" hint-placeholder-count="4"><button class="hb" onClick="{{c.click}}" style="{{c.style}}">{{c.label}}</button></sc-for>
+<div style="flex: 1"></div>
+<button class="hb" onClick="{{openCats}}" style="{{M.sMakeMain}}">+ ADD APP</button>
+<button class="hb" onClick="{{makeMain}}" style="{{M.sMakeMain}}">MAKE MAIN</button>
+</div>
+</sc-if>
+<sc-if value="{{P.showBar}}" hint-placeholder-val="{{ false }}">
+<div style="{{M.sBar}}">
+<div style="{{M.sBarTitle}}">{{P.title}}</div>
+<sc-for list="{{P.barBtns}}" as="b" hint-placeholder-count="1"><button class="hb" onClick="{{b.click}}" style="{{b.style}}">{{b.label}}</button></sc-for>
+</div>
+</sc-if>
+<div style="{{M.sBody}}">
+<sc-if value="{{P.isPreview}}" hint-placeholder-val="{{ false }}">
+<div style="{{P.sPrevWrap}}">
+<div style="{{P.sPrevCap}}">{{P.prevCaption}}</div>
+<div class="os" style="{{P.prev.sOuter}}">
+<div style="{{P.prev.sInner}}">
+<sc-if value="{{P.prev.empty}}" hint-placeholder-val="{{ false }}"><div style="{{P.prev.sEmpty}}"><div style="{{P.prev.sEmptyTitle}}">{{P.prev.label}}</div><div style="{{P.prev.sEmptyNote}}">+ ADD APP  ABOVE</div></div></sc-if>
+<div style="{{P.prev.sGrid}}">
+<sc-for list="{{P.prev.tiles}}" as="tl" hint-placeholder-count="2">
+<div style="{{tl.sBox}}" onContextMenu="{{tl.rclick}}" onMouseMove="{{tl.hover}}" onMouseLeave="{{tl.unhover}}">
+<sc-if value="{{tl.clickable}}" hint-placeholder-val="{{ true }}"><button class="hb" aria-label="Open {{tl.title}}" onClick="{{tl.open}}" style="{{tl.sCover}}"></button></sc-if>
+<div style="{{tl.sHead}}"><span style="{{tl.sTitle}}" data-label="title">{{tl.title}}</span><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><span style="{{tl.sPageTag}}">{{tl.pageTag}}</span></sc-if><span style="{{tl.sCode}}">{{tl.code}}</span></div>
+<div style="{{tl.sRule}}"><div style="{{tl.sRuleAcc}}"></div></div>
+<div style="{{tl.sSub}}">{{tl.sub}}</div>
+<sc-if value="{{tl.isRows}}" hint-placeholder-val="{{ true }}"><div style="{{tl.sListGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="3"><div style="{{r.sItem}}"><div style="{{r.sRow}}" data-metric="{{r.key}}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}<span style="{{r.sSrc}}">{{r.src}}</span></span><span style="{{r.sDots}}"></span><span style="{{r.sVal}}">{{r.value}}</span></div><sc-if value="{{r.hasBar}}" hint-placeholder-val="{{ true }}"><div style="{{r.sBarBg}}"><div style="{{r.sBar}}"></div></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGauge}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sGaugeGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="3"><div style="{{r.sGCell}}" data-metric="{{r.key}}"><svg viewBox="0 0 100 80" style="{{r.sGSvg}}" aria-hidden="true"><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gTrack}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gTrackDash}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z1c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z1d}}" stroke-dashoffset="{{r.z1o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z2c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z2d}}" stroke-dashoffset="{{r.z2o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z3c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z3d}}" stroke-dashoffset="{{r.z3o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z4c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z4d}}" stroke-dashoffset="{{r.z4o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z5c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z5d}}" stroke-dashoffset="{{r.z5o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gCol}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gDash}}" stroke-dashoffset="{{r.gOff}}"></path><path d="M50 3 V17" stroke="{{r.gTick}}" stroke-width="2"></path></svg><div style="{{r.sGVal}}"><span>{{r.v1}}</span><span style="{{r.sGPct}}">{{r.v2}}</span></div><div style="{{r.sSrcG}}">{{r.src}}</div><div style="{{r.sGName}}">{{r.name}}</div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isNumber}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sNumGrid}}"><sc-for list="{{tl.nums}}" as="nm" hint-placeholder-count="3"><div style="{{nm.sCell}}" data-metric="{{nm.key}}"><div style="{{nm.sBig}}">{{nm.value}}</div><div style="{{tl.sBigName}}">{{nm.name}}<span style="{{nm.sSrc}}">{{nm.src}}</span></div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGraph}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sSparkGrid}}"><sc-for list="{{tl.series}}" as="se" hint-placeholder-count="3"><div style="{{se.sCell}}" data-metric="{{se.key}}"><div style="{{se.sHead}}"><span style="{{se.sName}}">{{se.name}}<span style="{{se.sSrc}}">{{se.src}}</span></span><span style="{{se.sVal}}">{{se.value}}</span></div><svg viewBox="0 0 100 40" preserveAspectRatio="none" style="{{se.sSvg}}" aria-hidden="true"><path d="M0 20 H100" stroke="{{se.mid}}" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path><polygon points="{{se.area}}" fill="{{se.col}}" fill-opacity="0.14"></polygon><polyline points="{{se.pts}}" fill="none" stroke="{{se.col}}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg></div></sc-for></div><div style="{{tl.sAxis}}"><span>{{tl.axisFrom}}</span><span>NOW</span></div></sc-if>
+<sc-if value="{{tl.isSwitch}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sStrip}}" onWheel="{{tl.wheel}}"><div style="{{tl.sTrack}}"><sc-for list="{{tl.pages}}" as="pgx" hint-placeholder-count="1"><div style="{{pgx.sGrid}}"><sc-for list="{{pgx.buttons}}" as="sb" hint-placeholder-count="2"><button class="hb" onClick="{{sb.click}}" style="{{sb.style}}" data-unit="{{sb.key}}"><span style="{{sb.sName}}">{{sb.name}}</span><span style="{{sb.sState}}">{{sb.state}}</span></button></sc-for></div></sc-for></div></div><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sDots}}"><sc-for list="{{tl.dots}}" as="d" hint-placeholder-count="3"><button aria-label="{{d.label}}" onClick="{{d.click}}" style="{{d.style}}"></button></sc-for></div></sc-if></sc-if>
+<sc-if value="{{tl.none}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sSub}}">NO BLOCKS MATCH</div></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{P.isTiles}}" hint-placeholder-val="{{ true }}">
+<div style="{{P.sGrid}}" data-addgrid="1">
+<sc-for list="{{P.tiles}}" as="tl" hint-placeholder-count="3">
+<div style="{{tl.sBox}}" onContextMenu="{{tl.rclick}}" onMouseMove="{{tl.hover}}" onMouseLeave="{{tl.unhover}}">
+<sc-if value="{{tl.clickable}}" hint-placeholder-val="{{ true }}"><button class="hb" aria-label="Open {{tl.title}}" onClick="{{tl.open}}" style="{{tl.sCover}}"></button></sc-if>
+<div style="{{tl.sHead}}"><span style="{{tl.sTitle}}" data-label="title">{{tl.title}}</span><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><span style="{{tl.sPageTag}}">{{tl.pageTag}}</span></sc-if><span style="{{tl.sCode}}">{{tl.code}}</span></div>
+<div style="{{tl.sRule}}"><div style="{{tl.sRuleAcc}}"></div></div>
+<div style="{{tl.sSub}}">{{tl.sub}}</div>
+<sc-if value="{{tl.isRows}}" hint-placeholder-val="{{ true }}"><div style="{{tl.sListGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="3"><div style="{{r.sItem}}"><div style="{{r.sRow}}" data-metric="{{r.key}}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}<span style="{{r.sSrc}}">{{r.src}}</span></span><span style="{{r.sDots}}"></span><span style="{{r.sVal}}">{{r.value}}</span></div><sc-if value="{{r.hasBar}}" hint-placeholder-val="{{ true }}"><div style="{{r.sBarBg}}"><div style="{{r.sBar}}"></div></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGauge}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sGaugeGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="3"><div style="{{r.sGCell}}" data-metric="{{r.key}}"><svg viewBox="0 0 100 80" style="{{r.sGSvg}}" aria-hidden="true"><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gTrack}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gTrackDash}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z1c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z1d}}" stroke-dashoffset="{{r.z1o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z2c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z2d}}" stroke-dashoffset="{{r.z2o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z3c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z3d}}" stroke-dashoffset="{{r.z3o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z4c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z4d}}" stroke-dashoffset="{{r.z4o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z5c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z5d}}" stroke-dashoffset="{{r.z5o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gCol}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gDash}}" stroke-dashoffset="{{r.gOff}}"></path><path d="M50 3 V17" stroke="{{r.gTick}}" stroke-width="2"></path></svg><div style="{{r.sGVal}}"><span>{{r.v1}}</span><span style="{{r.sGPct}}">{{r.v2}}</span></div><div style="{{r.sSrcG}}">{{r.src}}</div><div style="{{r.sGName}}">{{r.name}}</div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isNumber}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sNumGrid}}"><sc-for list="{{tl.nums}}" as="nm" hint-placeholder-count="3"><div style="{{nm.sCell}}" data-metric="{{nm.key}}"><div style="{{nm.sBig}}">{{nm.value}}</div><div style="{{tl.sBigName}}">{{nm.name}}<span style="{{nm.sSrc}}">{{nm.src}}</span></div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGraph}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sSparkGrid}}"><sc-for list="{{tl.series}}" as="se" hint-placeholder-count="3"><div style="{{se.sCell}}" data-metric="{{se.key}}"><div style="{{se.sHead}}"><span style="{{se.sName}}">{{se.name}}<span style="{{se.sSrc}}">{{se.src}}</span></span><span style="{{se.sVal}}">{{se.value}}</span></div><svg viewBox="0 0 100 40" preserveAspectRatio="none" style="{{se.sSvg}}" aria-hidden="true"><path d="M0 20 H100" stroke="{{se.mid}}" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path><polygon points="{{se.area}}" fill="{{se.col}}" fill-opacity="0.14"></polygon><polyline points="{{se.pts}}" fill="none" stroke="{{se.col}}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg></div></sc-for></div><div style="{{tl.sAxis}}"><span>{{tl.axisFrom}}</span><span>NOW</span></div></sc-if>
+<sc-if value="{{tl.isSwitch}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sStrip}}" onWheel="{{tl.wheel}}"><div style="{{tl.sTrack}}"><sc-for list="{{tl.pages}}" as="pgx" hint-placeholder-count="1"><div style="{{pgx.sGrid}}"><sc-for list="{{pgx.buttons}}" as="sb" hint-placeholder-count="2"><button class="hb" onClick="{{sb.click}}" style="{{sb.style}}" data-unit="{{sb.key}}"><span style="{{sb.sName}}">{{sb.name}}</span><span style="{{sb.sState}}">{{sb.state}}</span></button></sc-for></div></sc-for></div></div><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sDots}}"><sc-for list="{{tl.dots}}" as="d" hint-placeholder-count="3"><button aria-label="{{d.label}}" onClick="{{d.click}}" style="{{d.style}}"></button></sc-for></div></sc-if></sc-if>
+<sc-if value="{{tl.none}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sSub}}">NO BLOCKS MATCH</div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{P.showAdd}}" hint-placeholder-val="{{ true }}"><button class="hb" data-addbtn="1" onClick="{{openCats}}" style="{{P.sAddTile}}"><svg viewBox="0 0 24 24" style="{{P.sPlus}}" aria-hidden="true"><path d="M11 3h2v8h8v2h-8v8h-2v-8H3v-2h8z" fill="currentColor"></path></svg><span>+ ADD APP</span></button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{P.isPick}}" hint-placeholder-val="{{ false }}">
+<div style="{{P.sPick}}">
+<div style="{{P.sCatCol}}">
+<sc-for list="{{P.catBtns}}" as="k" hint-placeholder-count="8"><button class="hb" onClick="{{k.click}}" style="{{k.style}}"><svg viewBox="0 0 24 24" style="{{k.sIcon}}" aria-hidden="true"><path d="{{k.d}}" fill="currentColor" fill-rule="evenodd"></path></svg><span>{{k.label}}</span></button></sc-for>
+</div>
+<div style="{{P.sAppCol}}">
+<sc-for list="{{P.appRows}}" as="a" hint-placeholder-count="3"><button class="hb" onClick="{{a.click}}" style="{{a.style}}"><span style="{{a.sCode}}">{{a.code}}</span><span style="{{a.sLabel}}">{{a.label}}</span><span style="{{a.sNote}}">{{a.note}}</span></button></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{P.isSet}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{P.rowsTop}}" as="row" hint-placeholder-count="1">
+<div style="{{P.sSetRow}}">
+<div style="{{P.sSetLabel}}">{{row.label}}</div>
+<sc-if value="{{row.isText}}" hint-placeholder-val="{{ true }}"><input aria-label="{{row.label}}" value="{{row.value}}" placeholder="{{row.ph}}" onInput="{{row.input}}" style="{{P.sInput}}"></sc-if>
+<sc-if value="{{row.isChips}}" hint-placeholder-val="{{ false }}"><div style="{{P.sChips}}"><sc-for list="{{row.opts}}" as="o" hint-placeholder-count="3"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{P.hasPicker}}" hint-placeholder-val="{{ false }}">
+<div style="{{P.sSetRow}}"><div style="{{P.sSetLabel}}">FIND BY</div><div style="{{P.sChips}}"><sc-for list="{{P.byChips}}" as="o" hint-placeholder-count="3"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></div>
+<div style="{{P.sSetRow}}"><div style="{{P.sSetLabel}}">{{P.findLabel}}</div>
+<sc-if value="{{P.findIsText}}" hint-placeholder-val="{{ false }}"><input aria-label="{{P.findLabel}}" value="{{P.findText}}" placeholder="{{P.findPh}}" onInput="{{P.findInput}}" style="{{P.sInput}}"></sc-if>
+<sc-if value="{{P.findIsChips}}" hint-placeholder-val="{{ true }}"><div style="{{P.sChips}}"><sc-for list="{{P.findChips}}" as="o" hint-placeholder-count="3"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+<div style="{{P.sSetRow}}"><div style="{{P.sSetLabel}}">ON THE WIDGET</div><div style="{{P.sChips}}"><sc-for list="{{P.modeChips}}" as="o" hint-placeholder-count="2"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for><span style="{{P.sNote}}">{{P.modeNote}}</span></div></div>
+<div style="{{P.sList}}">
+<sc-for list="{{P.matches}}" as="mr" hint-placeholder-count="4"><button class="hb" onClick="{{mr.click}}" style="{{mr.style}}"><span style="{{mr.sTick}}"></span><span style="{{mr.sName}}">{{mr.name}}</span><span style="{{mr.sMeta}}">{{mr.meta}}</span></button></sc-for>
+<sc-if value="{{P.noMatches}}" hint-placeholder-val="{{ false }}"><div style="{{P.sNote}}">NOTHING MATCHES</div></sc-if>
+</div>
+</sc-if>
+<sc-for list="{{P.rows}}" as="row" hint-placeholder-count="2">
+<div style="{{P.sSetRow}}">
+<div style="{{P.sSetLabel}}">{{row.label}}</div>
+<sc-if value="{{row.isText}}" hint-placeholder-val="{{ false }}"><input aria-label="{{row.label}}" value="{{row.value}}" placeholder="{{row.ph}}" onInput="{{row.input}}" style="{{P.sInput}}"></sc-if>
+<sc-if value="{{row.isChips}}" hint-placeholder-val="{{ true }}"><div style="{{P.sChips}}"><sc-for list="{{row.opts}}" as="o" hint-placeholder-count="3"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{P.isStub}}" hint-placeholder-val="{{ false }}"><div style="{{P.sStub}}">{{P.stub}}</div></sc-if>
+</div>
+<div style="{{M.sFoot}}">{{P.hint}}</div>
+<sc-if value="{{CM.open}}" hint-placeholder-val="{{ false }}">
+<div style="{{CM.sShade}}" onClick="{{CM.close}}" onContextMenu="{{CM.close}}"></div>
+<div style="{{CM.sBox}}" onContextMenu="{{CM.close}}">
+<input aria-label="Name" value="{{CM.nameVal}}" placeholder="{{CM.namePh}}" onInput="{{CM.rename}}" style="{{CM.sName}}">
+<div style="{{CM.sScroll}}" onWheel="{{CM.wheel}}"><div style="{{CM.sLabel}}">WIDTH</div>
+<div style="{{CM.sRow}}"><sc-for list="{{CM.widths}}" as="o" hint-placeholder-count="4"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div>
+<sc-if value="{{CM.hasLook}}" hint-placeholder-val="{{ true }}"><div style="{{CM.sLabel}}">LOOK</div><div style="{{CM.sRow}}"><sc-for list="{{CM.looks}}" as="o" hint-placeholder-count="4"><button class="hb" title="{{o.label}}" aria-label="{{o.label}}" onClick="{{o.click}}" style="{{o.style}}"><svg viewBox="0 0 24 24" style="{{CM.sIcon}}" aria-hidden="true"><path d="{{o.d}}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"></path></svg></button></sc-for></div></sc-if><sc-if value="{{CM.hasPer}}" hint-placeholder-val="{{ false }}"><div style="{{CM.sLabel}}">PER ROW</div><div style="{{CM.sRow}}"><sc-for list="{{CM.pers}}" as="o" hint-placeholder-count="4"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if><sc-if value="{{CM.hasColor}}" hint-placeholder-val="{{ false }}"><div style="{{CM.sLabel}}">{{CM.colorLabel}}</div><div style="{{CM.sRow}}"><sc-for list="{{CM.swatches}}" as="o" hint-placeholder-count="8"><button title="{{o.label}}" aria-label="{{o.label}}" onClick="{{o.click}}" style="{{o.style}}"></button></sc-for></div></sc-if><sc-if value="{{CM.hasDir}}" hint-placeholder-val="{{ false }}"><div style="{{CM.sLabel}}">LIFT WITH</div><div style="{{CM.sRow}}"><sc-for list="{{CM.dirs}}" as="o" hint-placeholder-count="2"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if><sc-if value="{{CM.hasZones}}" hint-placeholder-val="{{ false }}"><div style="{{CM.sLabel}}">{{CM.showLabel}}</div><div style="{{CM.sRow}}"><sc-for list="{{CM.parts}}" as="o" hint-placeholder-count="4"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div><div style="{{CM.sLabel}}">SCALE</div><div style="{{CM.sRow}}"><sc-for list="{{CM.scales}}" as="o" hint-placeholder-count="3"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div><div style="{{CM.sLabel}}">WARN ZONES</div><div style="{{CM.sRow}}"><sc-for list="{{CM.zones}}" as="o" hint-placeholder-count="4"><button class="hb" onClick="{{o.click}}" style="{{o.style}}">{{o.label}}</button></sc-for></div></sc-if></div><div style="{{CM.sActs}}"><sc-for list="{{CM.hideBtn}}" as="it" hint-placeholder-count="0"><button class="hb" onClick="{{it.click}}" style="{{it.style}}">{{it.label}}</button></sc-for><sc-for list="{{CM.showHidden}}" as="it" hint-placeholder-count="0"><button class="hb" onClick="{{it.click}}" style="{{it.style}}">{{it.label}}</button></sc-for><button class="hb" onClick="{{CM.edit.click}}" style="{{CM.edit.style}}">{{CM.edit.label}}</button><div style="{{CM.sMoveRow}}"><sc-for list="{{CM.moves}}" as="it" hint-placeholder-count="2"><button class="hb" onClick="{{it.click}}" style="{{it.style}}">{{it.label}}</button></sc-for></div><button class="hb" onClick="{{CM.remove.click}}" style="{{CM.remove.style}}">{{CM.remove.label}}</button></div>
+</div>
+</sc-if>
+</div>
+</div>
+<sc-if value="{{isSeat}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; color: #8b98a4">The seat's other screens: widgets only, no header. While SCREENS is open each shows its number, and the one being edited is outlined.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end">
+<sc-for list="{{bare}}" as="s" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="font-size: 12px; color: #8b98a4">{{s.caption}}</div>
+<div class="os" style="{{s.sOuter}}">
+<div style="{{s.sInner}}">
+<sc-if value="{{s.empty}}" hint-placeholder-val="{{ false }}"><div style="{{s.sEmpty}}"><div style="{{s.sEmptyTitle}}">{{s.label}}</div><div style="{{s.sEmptyNote}}">SET IT UP ON THE MAIN DISPLAY  //  SCREENS</div></div></sc-if>
+<div style="{{s.sGrid}}">
+<sc-for list="{{s.tiles}}" as="tl" hint-placeholder-count="1">
+<div style="{{tl.sBox}}">
+<div style="{{tl.sHead}}"><span style="{{tl.sTitle}}" data-label="title">{{tl.title}}</span><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><span style="{{tl.sPageTag}}">{{tl.pageTag}}</span></sc-if><span style="{{tl.sCode}}">{{tl.code}}</span></div>
+<div style="{{tl.sRule}}"><div style="{{tl.sRuleAcc}}"></div></div>
+<sc-if value="{{tl.isRows}}" hint-placeholder-val="{{ true }}"><div style="{{tl.sListGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="2"><div style="{{r.sItem}}"><div style="{{r.sRow}}"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}<span style="{{r.sSrc}}">{{r.src}}</span></span><span style="{{r.sDots}}"></span><span style="{{r.sVal}}">{{r.value}}</span></div><sc-if value="{{r.hasBar}}" hint-placeholder-val="{{ true }}"><div style="{{r.sBarBg}}"><div style="{{r.sBar}}"></div></div></sc-if></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGauge}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sGaugeGrid}}"><sc-for list="{{tl.rows}}" as="r" hint-placeholder-count="3"><div style="{{r.sGCell}}" data-metric="{{r.key}}"><svg viewBox="0 0 100 80" style="{{r.sGSvg}}" aria-hidden="true"><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gTrack}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gTrackDash}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z1c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z1d}}" stroke-dashoffset="{{r.z1o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z2c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z2d}}" stroke-dashoffset="{{r.z2o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z3c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z3d}}" stroke-dashoffset="{{r.z3o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z4c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z4d}}" stroke-dashoffset="{{r.z4o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.z5c}}" stroke-opacity="0.4" stroke-width="9" pathLength="100" stroke-dasharray="{{r.z5d}}" stroke-dashoffset="{{r.z5o}}"></path><path d="M15.36 70 A40 40 0 1 1 84.64 70" fill="none" stroke="{{r.gCol}}" stroke-width="9" pathLength="100" stroke-dasharray="{{r.gDash}}" stroke-dashoffset="{{r.gOff}}"></path><path d="M50 3 V17" stroke="{{r.gTick}}" stroke-width="2"></path></svg><div style="{{r.sGVal}}"><span>{{r.v1}}</span><span style="{{r.sGPct}}">{{r.v2}}</span></div><div style="{{r.sSrcG}}">{{r.src}}</div><div style="{{r.sGName}}">{{r.name}}</div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isNumber}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sNumGrid}}"><sc-for list="{{tl.nums}}" as="nm" hint-placeholder-count="3"><div style="{{nm.sCell}}" data-metric="{{nm.key}}"><div style="{{nm.sBig}}">{{nm.value}}</div><div style="{{tl.sBigName}}">{{nm.name}}<span style="{{nm.sSrc}}">{{nm.src}}</span></div></div></sc-for></div></sc-if>
+<sc-if value="{{tl.isGraph}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sSparkGrid}}"><sc-for list="{{tl.series}}" as="se" hint-placeholder-count="3"><div style="{{se.sCell}}" data-metric="{{se.key}}"><div style="{{se.sHead}}"><span style="{{se.sName}}">{{se.name}}<span style="{{se.sSrc}}">{{se.src}}</span></span><span style="{{se.sVal}}">{{se.value}}</span></div><svg viewBox="0 0 100 40" preserveAspectRatio="none" style="{{se.sSvg}}" aria-hidden="true"><path d="M0 20 H100" stroke="{{se.mid}}" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path><polygon points="{{se.area}}" fill="{{se.col}}" fill-opacity="0.14"></polygon><polyline points="{{se.pts}}" fill="none" stroke="{{se.col}}" stroke-width="2" vector-effect="non-scaling-stroke"></polyline></svg></div></sc-for></div><div style="{{tl.sAxis}}"><span>{{tl.axisFrom}}</span><span>NOW</span></div></sc-if>
+<sc-if value="{{tl.isSwitch}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sStrip}}" onWheel="{{tl.wheel}}"><div style="{{tl.sTrack}}"><sc-for list="{{tl.pages}}" as="pgx" hint-placeholder-count="1"><div style="{{pgx.sGrid}}"><sc-for list="{{pgx.buttons}}" as="sb" hint-placeholder-count="2"><button class="hb" onClick="{{sb.click}}" style="{{sb.style}}" data-unit="{{sb.key}}"><span style="{{sb.sName}}">{{sb.name}}</span><span style="{{sb.sState}}">{{sb.state}}</span></button></sc-for></div></sc-for></div></div><sc-if value="{{tl.hasPages}}" hint-placeholder-val="{{ false }}"><div style="{{tl.sDots}}"><sc-for list="{{tl.dots}}" as="d" hint-placeholder-count="3"><button aria-label="{{d.label}}" onClick="{{d.click}}" style="{{d.style}}"></button></sc-for></div></sc-if></sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{s.badge}}" hint-placeholder-val="{{ false }}"><div style="{{s.sBadge}}">{{s.num}}</div></sc-if>
+<sc-if value="{{s.editing}}" hint-placeholder-val="{{ false }}"><div style="{{s.sOutline}}"></div></sc-if>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="flex: 1 1 280px; max-width: 360px; display: flex; flex-direction: column; gap: 14px; font-size: 14px; line-height: 1.5; color: #b9c4cd">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #f1f5f8">Things to try</h2>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px">
+<li>Click <b>+ ADD APP</b>. Categories on the left, apps on the right: one click picks one.</li>
+<li>Pick <b>CONTROLS › POWER SWITCH</b>. Find blocks by <b>GRID</b>, <b>GROUP</b> or <b>BLOCK</b> name. <b>ALL</b> puts every match on the widget. <b>SELECT</b> lets you tick blocks, filter again and tick more. Each block gets its own button with its name.</li>
+<li>Click a tile to open it, then <b>EDIT</b>, <b>REMOVE</b> or <b>FULLSCREEN</b>.</li>
+<li>Open the <b>SCREENS</b> icon on the seat to set up its small screens from the main display.</li>
+<li>Switches work: click a block's ON / OFF, on the small screens too.</li>
+</ol>
+<h2 style="margin: 8px 0 0; font-size: 16px; font-weight: 600; color: #f1f5f8">Not in the mockup</h2>
+<p style="margin: 0">Live game data (blocks and numbers are samples), the grid browser and settings icons, and how it reads from a seat in 3D.</p>
+</div>
+</div>
+</div>
+</div>
+</template>
+<script>
+/* Tiny stand-in for the design-canvas runtime: renders the {{ }} template with sc-for / sc-if and patches the page in place. */
+class DCLogic{constructor(p){this.props=p||{};this.state={};}setState(p){Object.assign(this.state,typeof p==='function'?p(this.state):p);DC.schedule();}}
+const DC={
+  comp:null,tpl:null,root:null,queued:false,
+  schedule(){if(this.queued)return;this.queued=true;requestAnimationFrame(()=>{this.queued=false;this.render();});},
+  look(scope,expr){expr=expr.trim();if(expr==='true')return true;if(expr==='false')return false;if(/^-?\d+(\.\d+)?$/.test(expr))return Number(expr);
+    let v=scope;for(const k of expr.split('.')){if(v==null)return undefined;v=v[k];}return v;},
+  interp(scope,str){const m=str.match(/^\s*\{\{([^}]*)\}\}\s*$/);if(m)return this.look(scope,m[1]);
+    return str.replace(/\{\{([^}]*)\}\}/g,(_,e)=>{const v=this.look(scope,e);return v==null?'':String(v);});},
+  build(node,scope,out){
+    if(node.nodeType===3){out.push(document.createTextNode(node.nodeValue.indexOf('{{')<0?node.nodeValue:this.interp(scope,node.nodeValue)));return;}
+    if(node.nodeType!==1)return;
+    const tag=node.tagName.toLowerCase();
+    if(tag==='sc-for'){const list=this.look(scope,(node.getAttribute('list')||'').replace(/[{}]/g,''))||[];const as=node.getAttribute('as')||'item';
+      list.forEach((it,i)=>{const s=Object.create(scope);s[as]=it;s.index=i;for(const c of node.childNodes)this.build(c,s,out);});return;}
+    if(tag==='sc-if'){const v=this.look(scope,(node.getAttribute('value')||'').replace(/[{}]/g,''));if(v)for(const c of node.childNodes)this.build(c,scope,out);return;}
+    const el=document.createElementNS(node.namespaceURI,node.localName);el._h={};
+    for(const a of node.attributes){const n=a.name;if(n.startsWith('hint-'))continue;
+      if(n.startsWith('on')){const f=this.interp(scope,a.value);if(typeof f==='function')el._h[n.slice(2)]=f;continue;}
+      const v=a.value.indexOf('{{')<0?a.value:this.interp(scope,a.value);
+      if(v===false||v==null)continue;el.setAttribute(n,v===true?'':String(v));}
+    const kids=[];for(const c of node.childNodes)this.build(c,scope,kids);for(const k of kids)el.appendChild(k);
+    out.push(el);},
+  bind(el){if(!el._h)return;el._b=el._b||{};for(const t in el._h){if(el._b[t])continue;el._b[t]=1;
+    el.addEventListener(t,e=>{const f=el._h&&el._h[t];if(f)f(e);},t==='wheel'?{passive:false}:false);}},
+  morph(a,b){
+    if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){this.wire(b);a.replaceWith(b);return;}
+    if(a.nodeType===3){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
+    for(const at of Array.from(a.attributes))if(!b.hasAttribute(at.name))a.removeAttribute(at.name);
+    for(const at of b.attributes)if(a.getAttribute(at.name)!==at.value)a.setAttribute(at.name,at.value);
+    if(a.tagName==='INPUT'){const v=b.getAttribute('value')||'';if(a.value!==v&&document.activeElement!==a)a.value=v;}
+    a._h=b._h;this.bind(a);
+    const ak=a.childNodes,bk=Array.from(b.childNodes);
+    for(let i=0;i<bk.length;i++){if(i<ak.length)this.morph(ak[i],bk[i]);else{this.wire(bk[i]);a.appendChild(bk[i]);}}
+    while(ak.length>bk.length)a.removeChild(a.lastChild);},
+  wire(n){if(n.nodeType!==1)return;this.bind(n);if(n.tagName==='INPUT')n.value=n.getAttribute('value')||'';for(const c of n.children)this.wire(c);},
+  render(){const out=[];const vals=this.comp.renderVals();for(const c of this.tpl.content.childNodes)this.build(c,vals,out);
+    const holder=document.createElement('div');out.forEach(n=>holder.appendChild(n));
+    if(!this.root.firstChild){this.wire(holder);while(holder.firstChild)this.root.appendChild(holder.firstChild);}
+    else this.morph(this.root,Object.assign(holder,{}))||0;},
+  start(){this.tpl=document.getElementById('dc-tpl');this.root=document.getElementById('dc-root');
+    /* morph root against a holder that has the same tag */
+    const r=this.render.bind(this);
+    this.render=function(){const out=[];const vals=this.comp.renderVals();for(const c of this.tpl.content.childNodes)this.build(c,vals,out);
+      const h=document.createElement('div');h.id='dc-root';out.forEach(n=>h.appendChild(n));
+      if(!this.root.firstChild){this.wire(h);while(h.firstChild)this.root.appendChild(h.firstChild);}else this.morph(this.root,h);};
+    this.comp=new Component({});this.render();}
+};
+
+
+const THEMES = {
+  belter: { label: 'Belter', decor: true, bg: '#090c0b', panel: '#0d1211', line: '#3d4a44', text: '#f2e6d2', muted: '#8f9c94', accent: '#ff8a1e', good: '#2fd6c8', warn: '#ffc23a', bad: '#ff4a32', on: '#1d6f66', off: '#8a2a14' },
+  standard: { label: 'Standard', decor: false, bg: '#0b1226', panel: '#060c18', line: '#3a4a6a', text: '#e8eeff', muted: '#8a9cc0', accent: '#7fd8ff', good: '#6ae07a', warn: '#ffd84a', bad: '#ff6050', on: '#2f9a4a', off: '#9a2f2f' },
+  eros: { label: 'Eros', decor: false, bg: '#0a1630', panel: '#071022', line: '#34466e', text: '#f4f1e6', muted: '#8ea3c8', accent: '#9ed4ff', good: '#7ae38a', warn: '#ffcf4a', bad: '#ff5a48', on: '#2f8f4a', off: '#9a2f2f' }
+};
+const ICON = {
+  grid: 'M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z',
+  home: 'M12 2l10 9h-3v11h-5v-7h-4v7H5V11H2z',
+  screens: 'M1 8h5v8H1zM8 4h8v12H8zM18 8h5v8h-5zM6 19h12v3H6z',
+  cog: 'M10 1h4l.8 3 2.6 1.1 2.7-1.6 2.8 2.8-1.6 2.7L22.4 11 23 12v1l-3 .8-1.1 2.6 1.6 2.7-2.8 2.8-2.7-1.6-2.6 1.1-.8 3h-4l-.8-3-2.6-1.1-2.7 1.6-2.8-2.8 1.6-2.7L4 13.8 1 13v-1l3-.8 1.1-2.6-1.6-2.7 2.8-2.8 2.7 1.6L11.6 4zM12 8.5a4 4 0 100 8 4 4 0 000-8z',
+  power: 'M14 1L4 14h7l-2 9 11-14h-7z',
+  gas: 'M12 1C8 8 5 11 5 15a7 7 0 0014 0c0-4-3-7-7-14z',
+  cargo: 'M2 3h20v5H2zM3 9h18v12H3zM9 11v2h6v-2z',
+  prod: 'M2 22V11l6-4v4l6-4v4l4-3V2h4v20z',
+  ship: 'M12 1l4 9 6 3-6 2-1 7h-6l-1-7-6-2 6-3z',
+  controls: 'M11 1h2v10h-2zM6.3 4.3l1.4 1.4a7 7 0 108.6 0l1.4-1.4a9 9 0 11-11.4 0z',
+  sensors: 'M12 2a10 10 0 110 20 10 10 0 010-20zm0 2a8 8 0 100 16 8 8 0 000-16zm0 3a5 5 0 110 10 5 5 0 010-10zm0 2a3 3 0 100 6 3 3 0 000-6zM12 11l8-7 1 1-8 7z',
+  general: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM16 13h2v3h3v2h-3v3h-2v-3h-3v-2h3z'
+};
+const CODE = { power: 'PWR', gas: 'GAS', cargo: 'CRG', prod: 'FAB', ship: 'SHP', controls: 'CTL', sensors: 'SNS', general: 'GEN' };
+const CATS = [
+  { id: 'controls', label: 'CONTROLS', apps: ['switch', 'door', 'connector', 'battmode', 'tankmode', 'dockreq'] },
+  { id: 'power', label: 'POWER', apps: ['powerov', 'battery', 'battmode', 'flow'] },
+  { id: 'gas', label: 'GAS', apps: ['tanks', 'tankmode', 'gasprod'] },
+  { id: 'cargo', label: 'CARGO', apps: ['fill', 'count', 'finder'] },
+  { id: 'prod', label: 'PRODUCTION', apps: ['prodov', 'monitor'] },
+  { id: 'ship', label: 'SHIP', apps: ['twr', 'docked', 'damage', 'flight'] },
+  { id: 'sensors', label: 'SENSORS', apps: ['radar', 'ore', 'sig'] },
+  { id: 'general', label: 'GENERAL', apps: ['clock', 'notice', 'weather'] }
+];
+// pick: the app works on blocks - FIND BY grid / group / block, then ALL or SELECT
+const APPS = {
+  switch: { label: 'POWER SWITCH', cat: 'controls', blurb: 'ON / OFF BUTTON FOR EACH BLOCK', pick: true, types: null, kind: 'switch', set: ['buttons', 'confirm'] },
+  door: { label: 'DOOR CONTROL', cat: 'controls', blurb: 'OPEN / CLOSE FOR EACH DOOR', pick: true, types: ['DOOR'], kind: 'door', set: ['buttons'] },
+  battmode: { label: 'BATTERY MODE', cat: 'controls', blurb: 'AUTO / RECHARGE / DISCHARGE', pick: true, types: ['BATTERY'], kind: 'battmode', set: ['buttons'] },
+  tankmode: { label: 'TANK MODE', cat: 'controls', blurb: 'AUTO / FILL / EMPTY', pick: true, types: ['TANK'], kind: 'tankmode', set: ['buttons'] },
+  connector: { label: 'CONNECTOR', cat: 'controls', blurb: 'LOCKED / READY / UNLOCKED', pick: true, types: ['CONNECTOR'], kind: 'conn', set: ['buttons'] },
+  dockreq: { label: 'DOCKING REQUEST', cat: 'controls', blurb: 'ASK TO DOCK', soon: true },
+  powerov: { label: 'POWER OVERVIEW', cat: 'power', blurb: 'GENERATED, USED, STORED', pick: true, agg: true, types: ['BATTERY', 'REACTOR'], set: ['look', 'show', 'time'],
+    metrics: ['GENERATED', 'USED', 'STORED', 'NET', 'BATTERY IN / OUT', 'TIME LEFT', 'PEAK USE', 'REACTOR FUEL'], showDef: ['GENERATED', 'USED', 'STORED'],
+    zoneDef: { USED: 'HIGH', STORED: 'LOW', 'REACTOR FUEL': 'LOW' } },
+  battery: { label: 'BATTERIES', cat: 'power', blurb: 'CHARGE OR FLOW OF EACH BATTERY', pick: true, types: ['BATTERY'], set: ['look', 'read'], flowUnit: 'KW', flowMax: 12 },
+  flow: { label: 'POWER FLOW ±', cat: 'power', blurb: 'CHARGING OR DRAINING', pick: true, agg: true, types: ['BATTERY'], set: ['look', 'time'] },
+  tanks: { label: 'TANKS', cat: 'gas', blurb: 'FILL OR FLOW OF EACH TANK', pick: true, types: ['TANK'], set: ['look', 'read'], flowUnit: 'L/S', flowMax: 400 },
+  gasprod: { label: 'GAS PRODUCTION', cat: 'gas', blurb: 'GENERATOR OUTPUT', pick: true, agg: true, types: ['TANK'], set: ['look', 'time'] },
+  fill: { label: 'CARGO FILL', cat: 'cargo', blurb: 'HOW FULL EACH CONTAINER IS', pick: true, types: ['CARGO'], set: ['look'] },
+  count: { label: 'ITEM COUNT', cat: 'cargo', blurb: 'EVERY ITEM, ITS AMOUNT', pick: true, agg: true, types: ['CARGO', 'ASSEMBLER', 'REFINERY', 'SMELTER'], set: ['filter', 'category'] },
+  finder: { label: 'ITEM FINDER', cat: 'cargo', blurb: 'WHERE AN ITEM IS', pick: true, agg: true, types: ['CARGO'], set: ['filter'] },
+  prodov: { label: 'MACHINES', cat: 'prod', blurb: 'JOB AND STATE OF EACH MACHINE', pick: true, types: ['ASSEMBLER', 'REFINERY', 'SMELTER'], set: [] },
+  monitor: { label: 'BLOCK MONITOR', cat: 'prod', blurb: 'ANY BLOCK IN DETAIL', pick: true, types: null, set: ['fields'] },
+  docked: { label: 'DOCKED SHIPS', cat: 'ship', blurb: 'WHO IS DOCKED, THEIR STATE', pick: true, agg: true, types: ['CONNECTOR'], set: ['look'] },
+  damage: { label: 'DAMAGE REPORT', cat: 'ship', blurb: 'DAMAGED BLOCKS, WORST FIRST', pick: true, agg: true, types: null, set: [] },
+  // LIFT RATIO = UP THRUST / HOVER THRUST. Over 1.0x you climb, under 1.0x you can't leave. HOVER THRUST is the ship's weight here (mass x gravity)
+  // LIFT RATIO = THRUST / HOVER (over 1.0 = can lift off). HOVER = the thrust needed to hang still here (mass x gravity).
+  // Each value can lift with MAIN (pushes forward, nose up) or BELLY (pushes up): right click it, or the widget for all of them.
+  // Every gauge has a real maximum: THRUST = how much of it is in use now, HOVER / SPARE = share of the thrust,
+  // MASS = of the most this side can lift, MAX EXTRA CARGO = of the free cargo space (the smaller limit wins)
+  twr: { label: 'THRUST RATIOS', cat: 'ship', blurb: 'CAN YOU LIFT OFF HERE?', agg: true, set: ['look', 'show', 'dir'],
+    metrics: ['LIFT RATIO', 'THRUST', 'HOVER', 'SPARE LIFT', 'MASS', 'MAX EXTRA CARGO', 'GRAVITY'], showDef: ['LIFT RATIO', 'THRUST', 'HOVER', 'SPARE LIFT'],
+    zoneDef: { 'LIFT RATIO': 'LOW', HOVER: 'HIGH', 'SPARE LIFT': 'LOW', MASS: 'HIGH' }, zoneCut: { 'LIFT RATIO': [33, 40] } },
+  flight: { label: 'FLIGHT STATUS', cat: 'ship', blurb: 'SPEED, MASS, THRUST', soon: true },
+  radar: { label: 'RADAR', cat: 'sensors', blurb: 'NEARBY GRIDS', soon: true },
+  ore: { label: 'ORE SCANNER', cat: 'sensors', blurb: 'ORE AROUND YOU', soon: true },
+  sig: { label: 'SIGNATURES', cat: 'sensors', blurb: 'HEAT AND DRIVE', soon: true },
+  clock: { label: 'CLOCK', cat: 'general', blurb: 'STATION TIME', set: ['format'] },
+  notice: { label: 'NOTICE BOARD', cat: 'general', blurb: 'TEXT YOU WRITE', set: ['notice'] },
+  weather: { label: 'WEATHER', cat: 'general', blurb: 'OUTSIDE CONDITIONS', soon: true }
+};
+const SET = {
+  size: { label: 'WIDTH (QUARTERS)', opts: ['1', '2', '3', 'FULL'], def: '2' },
+  from: { label: 'WHERE FROM', opts: ['THIS GRID', '+ SUB GRIDS', 'DOCKED SHIPS', 'EVERYTHING'], def: 'EVERYTHING' },
+  look: { label: 'LOOK', opts: ['LIST', 'GAUGE', 'GRAPH', 'NUMBER'], def: 'LIST' },
+  time: { label: 'TIME', opts: ['LIVE', '15 MIN', '1 H'], def: 'LIVE' },
+  filter: { label: 'TEXT FILTER', text: true, ph: 'TYPE TO FILTER' },
+  category: { label: 'ITEM TYPE', opts: ['ALL', 'ORE', 'INGOTS', 'COMPONENTS', 'TOOLS'], def: 'ALL' },
+  buttons: { label: 'BUTTONS', opts: ['EACH BLOCK', 'PER GROUP', 'ONE BUTTON'], def: 'PER GROUP' },
+  confirm: { label: 'ASK FIRST', opts: ['NO', 'YES'], def: 'NO' },
+  format: { label: 'FORMAT', opts: ['24 H', '12 H'], def: '24 H' },
+  notice: { label: 'TEXT', text: true, ph: 'WRITE A NOTICE' },
+  // SHOW for data apps: the app's own list of values (metrics); every LOOK draws only the ones ticked
+  show: { label: 'SHOW', multi: true, opts: [], def: [] },
+  // controls have their own looks: big tiles, a list of rows, or small compact chips
+  read: { label: 'READ', opts: ['LEVEL', 'FLOW IN / OUT'], def: 'LEVEL' },
+  blook: { label: 'LOOK', opts: ['TILES', 'LIST', 'COMPACT'], def: 'TILES' },
+  // like SCALE: no AUTO chip - a new widget starts on the stronger side, then it is yours to change
+  dir: { label: 'LIFT WITH', opts: ['MAIN (FORWARD)', 'BELLY (UP)'], def: null },
+  fields: { label: 'SHOW', opts: ['ON / OFF', 'MODE', 'ITEMS', 'JOB', 'POWER'], multi: true, def: ['ON / OFF', 'JOB'] }
+};
+const GRIDS = ['ALL CONNECTED', 'CONCORDIA', 'RED SHIP'];
+const BLOCKS = [
+  ['LARGE BATTERY 1', 'BATTERY', 'CONCORDIA', 'STATION POWER'], ['LARGE BATTERY 2', 'BATTERY', 'CONCORDIA', 'STATION POWER'],
+  ['RED SHIP BATTERY', 'BATTERY', 'RED SHIP', 'SHIP POWER'], ['REACTOR 2.5 M', 'REACTOR', 'CONCORDIA', 'STATION POWER'],
+  ['HYDROGEN TANK 1', 'TANK', 'CONCORDIA', 'LIFE SUPPORT'], ['OXYGEN TANK 1', 'TANK', 'CONCORDIA', 'LIFE SUPPORT'],
+  ['HANGAR DOOR A', 'DOOR', 'CONCORDIA', 'HANGAR'], ['HANGAR DOOR B', 'DOOR', 'CONCORDIA', 'HANGAR'],
+  ['AIRLOCK INNER', 'DOOR', 'CONCORDIA', 'AIRLOCK'], ['AIRLOCK OUTER', 'DOOR', 'CONCORDIA', 'AIRLOCK'],
+  ['ASSEMBLER 5 M', 'ASSEMBLER', 'CONCORDIA', 'PRODUCTION'], ['REFINERY 7.5 M', 'REFINERY', 'CONCORDIA', 'PRODUCTION'],
+  ['SMELTER 2.5 M', 'SMELTER', 'CONCORDIA', 'PRODUCTION'], ['LARGE CARGO 1', 'CARGO', 'CONCORDIA', 'STORAGE'],
+  ['SMALL CARGO 2', 'CARGO', 'RED SHIP', 'SHIP CARGO'], ['CONNECTOR 1', 'CONNECTOR', 'CONCORDIA', 'DOCKING'],
+  ['RED SHIP CONNECTOR', 'CONNECTOR', 'RED SHIP', 'DOCKING'], ['MAIN THRUSTER 1', 'THRUSTER', 'RED SHIP', 'MAIN DRIVE'],
+  ['MAIN THRUSTER 2', 'THRUSTER', 'RED SHIP', 'MAIN DRIVE'], ['LANDING LIGHTS', 'LIGHT', 'RED SHIP', 'EXTERIOR'],
+  ['FLOODLIGHT 1', 'LIGHT', 'CONCORDIA', 'EXTERIOR']
+].map((b) => ({ n: b[0], type: b[1], grid: b[2], group: b[3] }));
+const GROUPS = Array.from(new Set(BLOCKS.map((b) => b.group)));
+// every live app can be 1 column, 2 columns or a full row wide - tiles flow left to right and wrap
+Object.values(APPS).forEach((A) => { if (A.kind) A.set = ['blook'].concat(A.set || []); if (!A.soon) A.set = (A.set || []).concat('size'); });
+// values per row a widget starts with, by its width in quarters (1/4 = 1 ... FULL = 6); right click > PER ROW changes it
+const PER_DEF = { 1: 1, 2: 3, 3: 4, 99: 6 };
+const LIST_PER = { 1: 1, 2: 1, 3: 2, 99: 2 };   // lists stay one column until the widget is wide
+const spanOf = (tl) => tl.v.size === 'FULL' ? 99 : Number(tl.v.size) || 1;
+const SAMPLE = {
+  powerov: [['GENERATED', '339 KW', 0.62], ['USED', '3.4 KW', 0.04], ['STORED', '78 %', 0.78], ['NET', '+335.6 KW', 0.9], ['BATTERY IN / OUT', '+12.4 KW', 0.55],
+    ['TIME LEFT', '41 H 20 M', 0.7], ['PEAK USE', '96 KW', 0.28], ['REACTOR FUEL', '3.2 KG', 0.32]],
+  flow: [['LARGE BATTERY 1', '+12.4 KW', 0.55], ['LARGE BATTERY 2', '+3.1 KW', 0.14], ['RED SHIP BATTERY', '-6.8 KW', 0.3]],
+  gasprod: [['O2/H2 GENERATOR', 'RUNNING', 0.6]],
+  count: [['IRON ORE', '12,480', null], ['STEEL PLATE', '640', null], ['BATTERY CELL', '36', null]],
+  finder: [['BATTERY CELL', 'SMALL CARGO 2', null]],
+  docked: [['RED SHIP', 'BATTERY 78 %', 0.78]],
+  damage: [['LARGE THRUSTER', '61 %', 0.61], ['FLOODLIGHT 1', '88 %', 0.88]],
+  notice: [['SHIFT CHANGE AT 18:00', '', null]],
+  twr: [['GRAVITY', '0.98 G', 0.49]]
+};
+// LOOK icons (24 x 24 line art): list with bars, gauge dial, line graph, big number
+// sample thrust per side, MN (in game: thrust per direction relative to the cockpit)
+const TWR_SIDES = { MAIN: 1.10, BELLY: 2.21 };
+const PARTS_DEF = ['TXT', '#', 'UNIT', 'SRC', 'BAR', 'DOTS', 'DIAL'];   // DOTS = list leaders ....., DIAL = the gauge's arc   // SRC = the source tag ({ } chip), e.g. BELLY / MAIN
+const LINE_COLS = [['AUTO', null], ['GREEN', '#3fd46a'], ['RED', '#ff4a32'], ['ORANGE', '#ff8a1e'], ['YELLOW', '#ffd23a'], ['BLUE', '#3d8fd1'], ['TEAL', '#2fd6c8'], ['WHITE', '#e8eef0']];
+const LOOK_ICON = { TILES: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z', COMPACT: 'M2 8h6v3H2zM9.5 8h6v3h-6zM17 8h5v3h-5zM2 14h6v3H2zM9.5 14h6v3h-6z', LIST: 'M3 5h8M14 5h7M3 9.5h18M3 14.5h8M14 14.5h7M3 19h12', GAUGE: 'M4.5 17.5a8.5 8.5 0 1 1 15 0M12 14.5l4-5', GRAPH: 'M3 20h18M3 16l5-6 4 3 5-7 4 3', NUMBER: 'M9 4l-2 16M16 4l-2 16M4 9h17M3 15h17' };
+const GRAPH = '0,30 10,26 20,28 30,20 40,22 50,14 60,17 70,10 80,12 90,8 100,9';
+const hash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973; return h; };
+
+function newTile(app, extra) {
+  const A = APPS[app], v = { title: A.label, zones: Object.assign({}, A.zoneDef || {}) };
+  (A.set || []).forEach((k) => { const s = SET[k]; v[k] = k === 'show' ? (A.showDef || A.metrics || []).slice() : s.multi ? s.def.slice() : s.text ? '' : s.def; });
+  if (app === 'twr') v.dir = TWR_SIDES.MAIN > TWR_SIDES.BELLY ? 'MAIN (FORWARD)' : 'BELLY (UP)';
+  if (A.pick) Object.assign(v, { by: 'GRID', grid: 'ALL CONNECTED', text: '', mode: 'ALL', picked: [] });
+  return { app, v: Object.assign(v, extra || {}), st: {} };
+}
+// an ITEM is one block ("B:name") or one block group ("G:name", the game's own groups - one button acts on all of it)
+function typed(app) { const A = APPS[app]; return BLOCKS.filter((b) => !A.types || A.types.includes(b.type)); }
+function itemOf(app, key) {
+  const name = key.slice(2), bs = typed(app);
+  if (key[0] === 'G') { const blocks = bs.filter((b) => b.group === name); return blocks.length ? { key, name, blocks, meta: 'BLOCK GROUP  ·  ' + blocks.length + ' BLOCKS' } : null; }
+  const b = bs.find((x) => x.n === name); return b ? { key, name, blocks: [b], meta: b.type + '  ·  ' + b.grid + '  ·  ' + b.group } : null;
+}
+function matches(app, v) {
+  const q = (v.text || '').trim(), bs = typed(app);
+  if (v.by === 'GROUP') return Array.from(new Set(bs.map((b) => b.group))).filter((g) => !q || g.includes(q)).map((g) => itemOf(app, 'G:' + g));
+  return bs.filter((b) => v.by === 'GRID' ? (v.grid === 'ALL CONNECTED' || b.grid === v.grid) : (!q || b.n.includes(q))).map((b) => itemOf(app, 'B:' + b.n));
+}
+function shown(tile) { return tile.v.mode === 'SELECT' ? tile.v.picked.map((k) => itemOf(tile.app, k)).filter(Boolean) : matches(tile.app, tile.v); }
+function seatScreens() {
+  const sizes = [[1024, 512, 2.01], [512, 256, 2.6], [512, 256, 2.6], [1024, 256, 2.6], [1024, 512, 1.71], [512, 256, 2.6], [256, 256, 2.6], [512, 512, 2.6]];
+  const tiles = [[newTile('battery')], [newTile('tanks', { look: 'GAUGE' })], [newTile('switch', { by: 'GROUP', text: 'MAIN DRIVE', title: 'DRIVE' })],
+    [newTile('docked')], [newTile('powerov', { look: 'GAUGE' }), newTile('door', { mode: 'SELECT', picked: ['G:HANGAR', 'B:AIRLOCK OUTER'], title: 'HANGAR' })], [], [newTile('clock')], [newTile('damage')]];
+  tiles.forEach((ts) => { if (ts.length === 1) ts[0].v.size = 'FULL'; });   // a screen with one widget: it fills the screen
+  return sizes.map((s, i) => ({ W: s[0], H: s[1], k: s[2], tiles: tiles[i], full: false }));
+}
+// a vertical LCD (portrait, 512 x 1024): every widget starts full width
+function tallScreens() { const f = (tl) => Object.assign(tl, { v: Object.assign(tl.v, { size: 'FULL' }) }); return [{ W: 512, H: 1024, k: 1, tiles: [f(newTile('powerov')), f(newTile('count')), f(newTile('switch', { by: 'GROUP', text: 'EXTERIOR', title: 'LIGHTS' }))], full: false }]; }
+function lcdScreens() { return [{ W: 1024, H: 512, k: 1, tiles: [newTile('powerov'), newTile('count'), newTile('prodov'), newTile('switch', { by: 'GROUP', text: 'EXTERIOR', title: 'LIGHTS' })], full: false }]; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { preset: 'seat', style: 'belter', scale: 'auto', screens: seatScreens(), main: 4, target: 0, app: 'dash', page: 'home', cat: 'controls', tileIdx: -1, draft: null, editIdx: -1, sel: -1, menu: null };
+  }
+  ctx() { const s = this.state; return s.preset !== 'seat' ? 0 : s.app === 'screens' ? s.target : s.main; }
+  setScreen(idx, fn) { const screens = this.state.screens.map((sc, i) => i === idx ? fn(Object.assign({}, sc, { tiles: sc.tiles.slice() })) : sc); this.setState({ screens }); }
+  goBack() {
+    const s = this.state;
+    if (s.page === 'set') this.setState(s.editIdx >= 0 ? (s.app === 'screens' ? { page: 'home' } : { page: 'tile', tileIdx: s.editIdx }) : { page: 'cats' });
+    else if (s.page === 'cats' || s.page === 'tile' || s.page === 'stub') this.setState({ page: 'home' });
+    else if (s.app === 'screens') this.setState({ app: 'dash' });
+  }
+  units(W, H, k, os) {
+    const sc = this.state.scale; const uiK = sc === 'auto' ? k : Number(sc);
+    const S = Math.min(W, H), u = Math.max(11, S * 0.036) * uiK;
+    return { W, H, S, u, m: S * 0.02, g: u * 0.35, rowH: u * 1.9, hh: os ? Math.min(H, W / 2) * 0.11 * Math.min(uiK, 1.8) : 0, uiK };
+  }
+  // cut corners; the diagonal edge is drawn with --edge / --ew so bordered boxes keep their border on the cut too
+  // columns of a screen's tile grid: from that screen's own size only. WIDTH then means 1 column, 2 columns or the whole row
+  // every screen is 4 columns: WIDTH 1 = a quarter, 2 = half, 3 = three quarters, FULL = the whole row
+  cols(sc) { return 4; }
+  // a screen can't scroll on its own: when the buttons don't fit, they split into pages that sit side by side.
+  // The mouse wheel slides between pages, dots under the buttons show where you are, the header shows 1 / 5.
+  // Rows and columns come from the room the tile really has, and the buttons stretch to fill it exactly.
+  pageButtons(vm, tl, idx, sc, B, c, screenIdx, t) {
+    if (!vm.isSwitch || !vm.buttons.length) return vm;
+    const u = B.u, pad = u * 0.45, g = B.g, bl = vm.blook || 'TILES';
+    const minW = bl === 'COMPACT' ? u * 3.4 : u * 4.8, minH = bl === 'LIST' ? u * 1.5 : bl === 'COMPACT' ? u * 1.3 : u * 2.1, maxH = bl === 'LIST' ? u * 1.8 : bl === 'COMPACT' ? u * 1.6 : u * 3.2;
+    const span = sc.full ? c : Math.min(spanOf(tl), c);
+    const colW = (sc.W - 2 * B.m - (c - 1) * g) / c, tw = colW * span + g * (span - 1);
+    const headH = vm.noHead ? 0 : u * 1.3 + u * 0.06 + u * 0.25 + u * 0.6 * 1.25 + u * 0.3;   // title + rule + sub line
+    const dotsH = u * 0.7, headNoSub = vm.noHead ? 0 : u * 1.3 + u * 0.06 + u * 0.25;
+    const innerW = tw - pad * 2.4, avail = sc.H - 2 * B.m - pad * 2 - headH;
+    const perRow = Number(tl.v.perRow) || (bl === 'LIST' ? Math.max(1, Math.floor((innerW + g) / (u * 11 + g))) : Math.max(1, Math.floor((innerW + g) / (minW + g))));
+    (this._perUsed = this._perUsed || {})[screenIdx + ':' + idx] = perRow;
+    let rows = Math.max(1, Math.floor((avail + g) / (minH + g)));
+    const n = vm.buttons.length;
+    let paged = n > perRow * rows;
+    // paged: the sub line goes (the header's 1 / 5 says enough) and the dots take a thin strip
+    const pAvail = sc.H - 2 * B.m - pad * 2 - headNoSub - dotsH;
+    if (paged) rows = Math.max(1, Math.floor((pAvail + g) / (minH + g)));
+    const per = perRow * rows, pages = Math.max(1, Math.ceil(n / per));
+    paged = pages > 1;
+    const usedRows = paged ? rows : Math.ceil(n / perRow);
+    const bh = Math.min(maxH, ((paged ? pAvail : avail) - (usedRows - 1) * g) / usedRows);
+    const pg = Math.min(tl.st._page || 0, pages - 1);
+    const go = (p) => this.setScreen(screenIdx, (scr) => { const t2 = scr.tiles[idx]; scr.tiles[idx] = Object.assign({}, t2, { st: Object.assign({}, t2.st, { _page: Math.max(0, Math.min(pages - 1, p)) }) }); return scr; });
+    const btns = vm.buttons.map((b) => Object.assign({}, b, { style: b.style.replace(/min-height:[^;]+;/, `min-height:0;height:${bh}px;`) }));
+    vm.pages = Array.from({ length: pages }, (_, i) => ({
+      buttons: btns.slice(i * per, i * per + per),
+      sGrid: `flex:none;width:100%;display:grid;grid-template-columns:repeat(${perRow}, minmax(0, 1fr));grid-auto-rows:${bh}px;gap:${g}px;align-content:start`
+    }));
+    vm.buttons = btns;
+    if (!paged) return vm;
+    vm.hasPages = true; vm.sSub += ';display:none';
+    vm.pageTag = (pg + 1) + ' / ' + pages;
+    vm.sStrip = 'position:relative;z-index:2;overflow:hidden;width:100%';
+    vm.sTrack = `display:flex;gap:0;transform:translateX(${-pg * 100}%);transition:transform 0.25s ease-out`;
+    vm.sDots = `display:flex;justify-content:center;align-items:center;gap:${u * 0.35}px;height:${dotsH}px`;
+    vm.dots = Array.from({ length: pages }, (_, i) => ({ label: 'Page ' + (i + 1), click: () => go(i),
+      style: `width:${i === pg ? u * 1.2 : u * 0.4}px;height:${u * 0.4}px;background:${i === pg ? t.accent : t.line};transition:width 0.2s` }));
+    vm.wheel = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const now = Date.now(); if (now - (this._wheelAt || 0) < 220) return; this._wheelAt = now;
+      const d = e ? (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) : 1;
+      if (d) go(pg + (d > 0 ? 1 : -1));
+    };
+    return vm;
+  }
+  place(tl, c) { const k = spanOf(tl); return k >= 99 ? 'grid-column:1 / -1;' : k > 1 ? `grid-column:span ${Math.min(k, c)};` : ''; }
+  cut(t, n) {
+    if (!t.decor) return '';
+    const g = (d) => `linear-gradient(to ${d},transparent calc(50% - var(--ew,2px)),var(--edge,transparent) calc(50% - var(--ew,2px)),var(--edge,transparent) 50%,transparent 50%)`;
+    return `clip-path:polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,${n}px 100%,0 calc(100% - ${n}px));background-image:${g('top right')},${g('bottom left')};background-size:${n}px ${n}px;background-repeat:no-repeat;background-position:right top,left bottom;`;
+  }
+  bar(t, col) { return t.decor ? `background:repeating-linear-gradient(90deg,${col} 0 7px,transparent 7px 9px)` : `background:${col}`; }
+  tileVM(tile, idx, U, t, big, clickable, screenIdx) {
+    const A = APPS[tile.app], look = tile.v.look || 'LIST', u = U.u * (big ? 1.15 : 1), fp = u * 0.9, pad = u * 0.45;
+    const mono = "'Share Tech Mono', monospace";
+    const blocks = A.pick ? shown(tile) : [];
+    const isSwitch = ['switch', 'door', 'conn', 'battmode', 'tankmode'].includes(A.kind);
+    const isClock = tile.app === 'clock';
+    const isNumber = !isSwitch && (look === 'NUMBER' || isClock);
+    const isGraph = !isSwitch && !isClock && look === 'GRAPH';
+    const isGauge = !isSwitch && !isClock && look === 'GAUGE';
+    let data = SAMPLE[tile.app] || [];
+    if (A.pick && !isSwitch && !A.agg) {
+      data = blocks.map((b) => {
+        const f = (hash(b.name) % 100) / 100;
+        if (tile.app === 'prodov') return [b.name, ['42 %', 'WAITING', 'IDLE', 'RUNNING'][hash(b.name) % 4], f];
+        if (tile.app === 'monitor') return [b.name, 'ON  ·  JOB ' + Math.round(f * 100) + ' %', null];
+        if (A.flowUnit && tile.v.read === 'FLOW IN / OUT') { const sg = hash(b.name + 'f') % 3 === 0 ? -1 : 1, mag = 0.15 + ((hash(b.name + 'q') % 70) / 100);
+          return [b.name, (sg > 0 ? '+' : '-') + (mag * A.flowMax).toFixed(A.flowMax > 50 ? 0 : 1) + ' ' + A.flowUnit, mag]; }
+        return [b.name, Math.round(f * 100) + ' %', f];
+      });
+    }
+    const DN = {}, SRC = {};
+    if (tile.app === 'twr') {
+      const hov = 1.2, mass = 124.6, perMN = 104, freeT = 160;   // sample: hover thrust MN, mass t, t lifted per MN at 0.98 G, free cargo space in t of ore
+      const sideOf = (key) => { const d = (tile.v.side || {})[key] || tile.v.dir || 'BELLY'; return d.startsWith('MAIN') ? 'MAIN' : 'BELLY'; };
+      const row = (key) => { const th = TWR_SIDES[sideOf(key)], ratio = th / hov, extra = Math.max(0, (th - hov) * perMN), cargo = Math.round(Math.min(extra, freeT));
+        return ({
+          'LIFT RATIO': [ratio.toFixed(2) + ' ×', Math.min(1, ratio / 3)],
+          THRUST: [th.toFixed(2) + ' MN', Math.min(1, (hov / th) * 1.12)],
+          HOVER: [hov.toFixed(2) + ' MN', Math.min(1, hov / th)],
+          'SPARE LIFT': [(th >= hov ? '+' : '-') + Math.abs(th - hov).toFixed(2) + ' MN', Math.max(0, (th - hov) / th)],
+          MASS: [mass.toFixed(1) + ' T', Math.min(1, mass / (th * perMN))],
+          'MAX EXTRA CARGO': [cargo + ' T', cargo / freeT]
+        })[key]; };
+      data = ['LIFT RATIO', 'THRUST', 'HOVER', 'SPARE LIFT', 'MASS', 'MAX EXTRA CARGO'].map((key) => [key].concat(row(key))).concat(data);
+      ['LIFT RATIO', 'THRUST', 'HOVER', 'SPARE LIFT', 'MASS', 'MAX EXTRA CARGO'].forEach((key) => { SRC[key] = sideOf(key); });
+      const side = sideOf('LIFT RATIO'); this._twr = { side, ratio: TWR_SIDES[side] / hov };
+    }
+    if (A.metrics && Array.isArray(tile.v.show)) data = A.metrics.filter((m) => tile.v.show.includes(m)).map((m) => data.find((r) => r[0] === m)).filter(Boolean);
+    const CC = tile.v.colors || {}, NM = tile.v.names || {}, ZN = tile.v.zones || {};
+    // hover: the value (or header) under the pointer gets a darker patch behind it; over empty space the whole widget darkens
+    const HV = this.state.hov, hvKey = HV && HV.scr === screenIdx && HV.k === idx ? HV.key : null;
+    const dark = `color-mix(in srgb, ${t.panel} 45%, #000)`;
+    const hvS = (key) => hvKey === key ? `background:${dark};box-shadow:0 0 0 ${pad * 0.5}px ${dark};` : '';
+    // warn zones: HIGH = the top of the range is bad (power used, heat, speed), LOW = the bottom is bad (stored, fuel, T/W)
+    const ZONES = { HIGH: [[0, 60, t.good], [60, 85, t.warn], [85, 100, t.bad]], LOW: [[0, 15, t.bad], [15, 40, t.warn], [40, 100, t.good]] };
+    // an app can move the cut points for one value (LIFT RATIO: red under 1.0x, amber under 1.2x)
+    const zoneSet = (key) => { const z = ZONES[ZN[key]], c = (A.zoneCut || {})[key]; if (!z || !c) return z;
+      return ZN[key] === 'LOW' ? [[0, c[0], t.bad], [c[0], c[1], t.warn], [c[1], 100, t.good]] : [[0, c[0], t.good], [c[0], c[1], t.warn], [c[1], 100, t.bad]]; };
+    const zoneOf = (key, f) => { const z = zoneSet(key); if (!z || f == null) return null; const p = f * 100; return (z.find((x) => p < x[1]) || z[2])[2]; };
+    const colOf = (key, f, dflt) => zoneOf(key, f) || CC[key] || dflt;
+    const rows = data.map((r) => {
+      const key = r[0], f = r[2];
+      // what a value shows (right click > SHOW): TXT = its label, # = the number, UNIT = KW / T / G..., % = share of its range
+      const P = (tile.v.parts || {})[key] || PARTS_DEF, m = String(r[1]).match(/^([+-]?[0-9.,]+) *(.*)$/);
+      const num = m ? m[1] : r[1], unit = m ? m[2] : '', pct = f != null ? Math.round(f * 100) + ' %' : '';
+      // +/- values (charge / discharge, flow in / out) draw from the middle: right of centre = in, left = out
+      const neg = /^-/.test(String(r[1])), signedVal = /^[+-]/.test(String(r[1]));
+      const centred = f != null && ((tile.v.scale || {})[key] ? (tile.v.scale || {})[key] === 'CENTRE' : signedVal);
+      const auto = f == null ? t.line : centred ? (neg ? t.warn : t.good) : f < 0.2 ? t.bad : f > 0.9 ? t.warn : t.good;
+      // centred: OUTER (= HIGH) is bad far from zero either way, MID (= LOW) is bad near zero; the bands mirror around the top
+      const z = centred ? ({ HIGH: [[0, 7.5, t.bad], [7.5, 20, t.warn], [20, 80, t.good], [80, 92.5, t.warn], [92.5, 100, t.bad]],
+        LOW: [[0, 30, t.good], [30, 42.5, t.warn], [42.5, 57.5, t.bad], [57.5, 70, t.warn], [70, 100, t.good]] })[ZN[key]] || null : zoneSet(key);
+      const seg = (i) => z && z[i] ? { c: z[i][2], d: (z[i][1] - z[i][0]) + ' 100', o: String(-z[i][0]) } : { c: 'none', d: '0 100', o: '0' };
+      const s1 = seg(0), s2 = seg(1), s3 = seg(2), s4 = seg(3), s5 = seg(4);
+      const main = P.includes('#') ? num + (P.includes('UNIT') && unit ? ' ' + unit : '') : '';   // a unit only rides on its number
+      const second = P.includes('%') && pct && !(unit === '%' && main) ? (centred ? (neg ? '-' : '+') : '') + pct : '';
+      const shownVal = [main, second].filter(Boolean).join('  ·  ');
+      const cz = centred && f != null && ZN[key] ? (ZN[key] === 'HIGH' ? (f > 0.85 ? t.bad : f > 0.6 ? t.warn : t.good) : (f < 0.15 ? t.bad : f < 0.4 ? t.warn : t.good)) : null;
+      const col = centred ? (cz || CC[key] || auto) : colOf(key, f, auto), w = Math.round((f || 0) * 50);
+      return {
+        sItem: `min-width:0;${hvS(key)}`,
+        sGCell: `min-width:0;position:relative;width:100%;max-width:${u * (big ? 9 : 7.5)}px;justify-self:center;${hvS(key)}`,
+        src: SRC[key] && P.includes('SRC') ? SRC[key] : '',
+        sSrc: `margin-left:${fp * 0.4}px;font-size:0.7em;font-weight:600;color:${t.muted};letter-spacing:0.06em;font-family:${mono}`,
+        sSrcG: `font-size:${fp * 0.6}px;font-weight:600;color:${t.muted};text-align:center;letter-spacing:0.08em;font-family:${mono};margin:-${fp * 0.25}px 0 ${fp * 0.05}px`,
+        key, name: P.includes('TXT') ? (NM[key] || DN[key] || key) : '', value: shownVal, v1: main || second, v2: main ? second : '', hasBar: f != null && P.includes('BAR'),
+        sRow: `display:flex;align-items:baseline;gap:${U.g * 0.6}px;font-size:${fp}px;line-height:1.3;color:${t.text}`,
+        sDots: `flex:1;min-width:${fp}px;align-self:flex-end;margin-bottom:${fp * 0.32}px;${P.includes('DOTS') ? `border-bottom:${Math.max(2, fp * 0.14)}px dotted ${t.line}` : ''}`,
+        sGSvg: P.includes('DIAL') ? 'width:100%;display:block' : 'display:none',
+        sVal: `color:${centred ? col : colOf(key, f, t.good)};white-space:nowrap;font-family:${mono}`,
+        sBarBg: `position:relative;height:${look === 'GAUGE' ? fp * 0.7 : Math.max(4, fp * 0.28)}px;${this.bar(t, t.line)};margin:${fp * 0.12}px 0 ${fp * 0.35}px` + (centred ? `;box-shadow:inset ${Math.max(1, fp * 0.08)}px 0 0 0 transparent` : ''),
+        sBar: centred ? `width:${w}%;height:100%;margin-left:${neg ? 50 - w : 50}%;${this.bar(t, col)};box-shadow:${neg ? '' : '-'}1px 0 0 ${t.text}`
+          : `width:${Math.round((f || 0) * 100)}%;height:100%;${this.bar(t, col)}`,
+        gTrack: t.line, gTrackDash: t.decor ? '2.2 0.8' : '100 0', gText: t.text,
+        z1c: s1.c, z1d: s1.d, z1o: s1.o, z2c: s2.c, z2d: s2.d, z2o: s2.o, z3c: s3.c, z3d: s3.d, z3o: s3.o, z4c: s4.c, z4d: s4.d, z4o: s4.o, z5c: s5.c, z5d: s5.d, z5o: s5.o, centred,
+        gCol: col, gTick: centred ? t.text : 'none',
+        gDash: centred ? w + ' 100' : Math.round((f || 0) * 100) + ' 100', gOff: centred ? String(neg ? -(50 - w) : -50) : '0',
+        // two lines: the number on top, the % under it (one long line ran over the dial)
+        sGVal: (P.includes('DIAL') ? 'position:absolute;left:0;right:0;top:0;aspect-ratio:100 / 80;' : `position:relative;padding:${fp * 0.4}px 0 !important;`) + `display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:${fp * 0.9}px;box-sizing:border-box;line-height:1.05;font-size:${fp * (String(main || second).length > 7 ? 0.75 : 0.95)}px;font-weight:700;color:${t.text};font-family:${mono};white-space:nowrap;pointer-events:none`,
+        sGPct: `font-size:0.7em;font-weight:600;color:${t.muted}`,
+        sGName: `font-size:${fp * 0.75}px;font-weight:600;color:${t.muted};text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-${fp * 0.2}px`
+      };
+    });
+    // each control kind: its states, the colour of each, and what a press does.
+    // Connector: READY = another connector in range, press locks it; LOCKED press unlocks (back to READY); UNLOCKED = nothing to lock to
+    const mid = t.mid || '#8a6510', blue = t.chg || '#1f5f8a';
+    const KIND = {
+      switch: { words: ['ON', 'OFF'], cols: [t.on, t.off], next: (i) => 1 - i, start: () => 0 },
+      door: { words: ['OPEN', 'CLOSED'], cols: [t.on, t.off], next: (i) => 1 - i, start: () => 1 },
+      conn: { words: ['LOCKED', 'READY', 'UNLOCKED'], cols: [t.on, mid, t.off], next: (i) => i === 0 ? 1 : i === 1 ? 0 : 2, start: (n) => hash(n) % 3 },
+      battmode: { words: ['AUTO', 'RECHARGE', 'DISCHARGE'], cols: [t.on, blue, mid], next: (i) => (i + 1) % 3, start: (n) => hash(n) % 3 === 2 ? 1 : 0 },
+      tankmode: { words: ['AUTO', 'FILL', 'EMPTY'], cols: [t.on, blue, mid], next: (i) => (i + 1) % 3, start: () => 0 }
+    };
+    const K = KIND[A.kind] || KIND.switch;
+    // BUTTONS: EACH BLOCK splits groups into their blocks, PER GROUP keeps a group as one button, ONE BUTTON drives everything picked
+    const bmode = tile.v.buttons || 'PER GROUP';
+    const units = !isSwitch ? [] : bmode === 'EACH BLOCK' ? blocks.flatMap((it) => it.blocks).filter((b, i, a) => a.findIndex((x) => x.n === b.n) === i).map((b) => ({ key: 'B:' + b.n, name: b.n }))
+      : bmode === 'ONE BUTTON' ? (blocks.length ? [{ key: '*ALL', name: tile.v.title || A.label }] : []) : blocks;
+    const hid = tile.v.hidden || [];
+    const nCols = Math.max(1, Math.min(units.length, big ? 3 : 2));
+    const blook = tile.v.blook || 'TILES', bList = blook === 'LIST', bCompact = blook === 'COMPACT';
+    const buttons = isSwitch ? units.filter((b) => !hid.includes(b.key)).map((b) => {
+      const i = typeof tile.st[b.key] === 'number' ? tile.st[b.key] : K.start(b.name), nx = K.next(i);
+      // a button's own colour: full in its first state (ON / OPEN / LOCKED / AUTO), mixed toward the background in the others
+      const own = (tile.v.colors || {})[b.key], bc = own ? (i === 0 ? own : `color-mix(in srgb, ${own} ${i === 1 ? 45 : 28}%, ${t.bg})`) : K.cols[i];
+      return { name: NM[b.key] || b.name, state: K.words[i], key: b.key,
+        click: () => { if (nx === i) return; this.setScreen(screenIdx, (sc) => { const tl = sc.tiles[idx]; sc.tiles[idx] = Object.assign({}, tl, { st: Object.assign({}, tl.st, { [b.key]: nx }) }); return sc; }); },
+        style: `position:relative;z-index:2;display:flex;flex-direction:${bList ? 'row' : 'column'};justify-content:${bList ? 'space-between' : 'center'};align-items:${bList ? 'center' : bCompact ? 'center' : 'stretch'};gap:${u * 0.15}px;min-height:${u * 2.6}px;padding:${u * 0.3}px ${u * 0.5}px;background:${bc};color:${t.text};${nx === i ? 'cursor:default;opacity:0.75;' : ''}${hvKey === 'U:' + b.key ? 'filter:brightness(0.78);' : ''}${this.cut(t, u * 0.5)}`,
+        sName: `font-size:${bList ? u * 0.85 : u * 0.75}px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:${bCompact ? 'center' : 'left'}`,
+        sState: `font-size:${bList ? u * 0.85 : u * 1.15}px;font-weight:700;letter-spacing:0.08em;font-family:${mono};flex:none;${bCompact ? 'display:none;' : ''}` };
+    }) : [];
+    const sub = A.pick ? (tile.v.mode === 'SELECT' ? tile.v.picked.length + ' SELECTED' : (tile.v.by === 'GRID' ? tile.v.grid : tile.v.by + ' "' + (tile.v.text || '*') + '"')) + '  ·  ' + blocks.length + (tile.v.by === 'GROUP' && tile.v.mode === 'ALL' ? ' GROUPS' : ' ITEMS')
+      : isClock ? (tile.v.format || '') : [tile.v.filter ? '"' + tile.v.filter + '"' : null, (A.set || []).includes('look') ? look : null].filter(Boolean).join('  ·  ');
+    const noHead = tile.v.title === '';
+    const nItems = isClock ? 1 : Math.max(1, rows.length), per = Math.max(1, Math.min(nItems, Number(tile.v.perRow) || PER_DEF[big ? 99 : spanOf(tile)] || 1));
+    const fill = 'flex:1;align-content:center;';
+    const lper = Math.max(1, Math.min(nItems, Number(tile.v.perRow) || LIST_PER[big ? 99 : spanOf(tile)] || 1));
+    const vm = {
+      noHead, blook,
+      title: tile.v.title, code: CODE[A.cat] + '-' + String(idx + 1).padStart(2, '0'), sub,
+      clickable, open: () => this.toggleFull(screenIdx, idx),
+      isRows: !isSwitch && !isNumber && !isGraph && !isGauge, rows, isGauge,
+      sListGrid: `display:grid;grid-template-columns:repeat(${lper}, minmax(0, 1fr));column-gap:${U.g * 2.5}px;align-content:start`,
+      sGaugeGrid: `${fill}display:grid;grid-template-columns:repeat(${per}, minmax(0, 1fr));gap:${U.g * 1.5}px`,
+      isNumber, bigVal: isClock ? (tile.v.format === '12 H' ? '2:32 PM' : '14:32') : (rows[0] ? rows[0].value : '--'), bigName: isClock ? 'STATION TIME' : (rows[0] ? rows[0].name : ''),
+      nums: (isClock ? [{ value: tile.v.format === '12 H' ? '2:32 PM' : '14:32', name: 'STATION TIME' }] : rows.map((r, i) => ({ value: r.value, name: r.name, key: r.key, f: data[i][2], src: r.src, sSrc: r.sSrc }))).map((nm) => Object.assign(nm, { sCell: 'min-width:0;' + hvS(nm.key), sBig: `font-size:${isClock || rows.length < 2 ? u * 2.6 : u * 1.7}px;font-weight:700;color:${nm.key ? colOf(nm.key, nm.f, t.text) : t.text};line-height:1.05;font-family:${mono};white-space:nowrap;overflow:hidden;text-overflow:ellipsis` })),
+      sNumGrid: `${fill}display:grid;grid-template-columns:repeat(${per}, minmax(0, 1fr));gap:${U.g * 1.2}px ${U.g * 2}px`,
+      isGraph, pts: GRAPH, gcol: t.accent,
+      // GRAPH: small multiples - one sparkline per ticked value with its name and reading, all on the same time axis
+      series: rows.map((r, i) => {
+        const h = hash(r.key), f = data[i] && data[i][2] != null ? data[i][2] : 0.5, sg = /^-/.test(String(data[i][1])) ? -1 : 1;
+        const col = r.centred ? r.gCol : colOf(r.key, data[i][2], t.accent), base = r.centred ? 20 : 40;
+        const ys = Array.from({ length: 13 }, (_, k) => r.centred
+          ? 20 - (sg * f * 13 * Math.min(1, 0.35 + k / 12) + 6 * Math.sin(k * 0.6 + h) + 1.5 * Math.sin(k * 1.7 + h * 0.3))
+          : 34 - f * 24 - 4 * Math.sin(k * 0.55 + h) - 1.5 * Math.sin(k * 1.7 + h * 0.3));
+        const pts = ys.map((y, k) => (k * 100 / 12).toFixed(1) + ',' + Math.max(3, Math.min(38, y)).toFixed(1)).join(' ');
+        return { sCell: 'min-width:0;' + hvS(r.key), key: r.key, name: r.name, src: r.src, sSrc: r.sSrc, value: r.value, col, pts, area: pts + ` 100,${base} 0,${base}`, mid: r.centred ? t.muted : 'none',
+          sHead: `display:flex;justify-content:space-between;align-items:baseline;gap:${U.g}px;font-size:${fp * 0.8}px`,
+          sName: `color:${t.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`,
+          sVal: `color:${t.text};font-weight:700;font-family:${mono};white-space:nowrap`,
+          sSvg: `width:100%;height:${u * 2.2}px;display:block;border-bottom:1px solid ${t.line}` };
+      }),
+      sSparkGrid: `${fill}display:grid;grid-template-columns:repeat(${per}, minmax(0, 1fr));gap:${U.g * 1.2}px ${U.g * 2}px`,
+      sAxis: `display:flex;justify-content:space-between;margin-top:${u * 0.2}px;font-size:${fp * 0.65}px;color:${t.muted};font-family:${mono}`,
+      axisFrom: '-' + (tile.v.time && tile.v.time !== 'LIVE' ? tile.v.time : '60 S'),
+      isSwitch, buttons, none: A.pick && blocks.length === 0,
+      sBox: `position:relative;display:flex;flex-direction:column;background:${t.panel};padding:${pad}px ${pad * 1.2}px;box-sizing:border-box;min-width:0;overflow:hidden;${this.cut(t, u * 0.8)}${big ? 'height:100%;' : ''}${hvKey === '*tile' ? `background-color:${dark};` : ''}`,
+      sCover: `position:absolute;inset:0;z-index:1;${this.cut(t, u * 0.8)}`,
+      sHead: `display:flex;align-items:baseline;gap:${U.g}px`,
+      sTitle: `flex:1;min-width:0;font-size:${u}px;font-weight:700;color:${CC['*title'] || t.accent};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.04em;${hvS('*title')}`,
+      sCode: `flex:none;font-size:${u * 0.55}px;color:${t.muted};font-family:${mono}`,
+      sRule: `height:${Math.max(1, u * 0.06)}px;background:${t.line};margin:${u * 0.15}px 0 ${u * 0.1}px`,
+      sRuleAcc: `width:24%;height:100%;background:${t.accent}`,
+      sSub: `font-size:${u * 0.6}px;color:${t.muted};margin:0 0 ${u * 0.3}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:${mono}`,
+      sBig: `font-size:${isClock || rows.length < 2 ? u * 2.6 : u * 1.7}px;font-weight:700;color:${t.text};line-height:1.05;font-family:${mono};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`,
+      sBigName: `font-size:${fp * 0.8}px;color:${t.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`,
+      sGraph: `position:relative;width:100%;height:${u * 3.4}px;margin-bottom:${u * 0.3}px;border-bottom:1px solid ${t.line}`,
+      sBtnGrid: `display:grid;grid-template-columns:repeat(auto-fit, minmax(${u * 6.5}px, 1fr));gap:${U.g}px`,
+      pages: [{ buttons, sGrid: `display:grid;grid-template-columns:repeat(auto-fit, minmax(${u * 6.5}px, 1fr));gap:${U.g}px` }],
+      rclick: () => {}, hover: () => {}, unhover: () => {}, sStrip: '', sTrack: '', hasPages: false, dots: [], pageTag: '', wheel: () => {},
+      sPageTag: `flex:none;font-size:${u * 0.7}px;font-weight:700;color:${t.text};font-family:${mono};letter-spacing:0.08em`
+    };
+    // no name = no header: title, rule and sub line all go, the widget is just its content
+    if (noHead) { vm.sHead += ';display:none'; vm.sRule += ';display:none'; vm.sSub += ';display:none'; }
+    if (tile.app === 'twr') vm.sub = 'LIFT WITH ' + this._twr.side + '  ·  ' + (this._twr.ratio >= 1 ? 'CAN LIFT OFF' : "CAN'T LIFT OFF") + '  ·  0.98 G';
+    return vm;
+  }
+  // left click on a widget: fullscreen on its screen; click the fullscreen widget again to go back to tiles
+  toggleFull(scr, k) {
+    this.setScreen(scr, (x) => { if (x.full && k === 0) x.full = false; else { const w = x.tiles.splice(k, 1)[0]; x.tiles.unshift(w); x.full = true; } return x; });
+    this.setState({ menu: null });
+  }
+  // right click on a widget: a context menu where the pointer is (coordinates in the main display's own pixels)
+  // find the column with the least height on the main screen and put + ADD APP under it
+  placeAdd() {
+    try {
+      const gEl = document.querySelector('[data-addgrid]'); if (!gEl) return;
+      const kids = Array.from(gEl.children).filter((e) => !e.hasAttribute('data-addbtn') && e.offsetHeight > 0);
+      let pos = null;
+      if (kids.length) {
+        const cs = getComputedStyle(gEl), gap = parseFloat(cs.columnGap) || 0, rowGap = parseFloat(cs.rowGap) || 0;
+        const colW = (gEl.clientWidth - 3 * gap) / 4, step = colW + gap, bot = [0, 0, 0, 0];
+        kids.forEach((e) => { const c0 = Math.max(0, Math.round(e.offsetLeft / step)), sp = Math.max(1, Math.round((e.offsetWidth + gap) / step));
+          for (let c = c0; c < Math.min(4, c0 + sp); c++) bot[c] = Math.max(bot[c], e.offsetTop + e.offsetHeight + rowGap); });
+        const lo = Math.min.apply(null, bot), hi = Math.max.apply(null, bot);
+        if (hi - lo > 2) {
+          const start = bot.findIndex((b) => b <= lo + 2); let n = 0;
+          while (start + n < 4 && bot[start + n] <= lo + 2) n++;
+          pos = { left: Math.round(start * step), top: Math.round(lo), width: Math.round(n * colW + (n - 1) * gap) };
+        }
+      }
+      if (JSON.stringify(pos) !== JSON.stringify(this.state.addPos || null)) this.setState({ addPos: pos });
+    } catch (e) {}
+  }
+  // what is under the pointer on a widget: a button, the header, one value, or the widget itself
+  hoverAt(scr, k) {
+    return (ev) => {
+      let key = '*tile';
+      try {
+        const els = document.elementsFromPoint(ev.clientX, ev.clientY);
+        const b = els.find((el) => el.dataset && el.dataset.unit), m = els.find((el) => el.dataset && el.dataset.metric), l = els.find((el) => el.dataset && el.dataset.label);
+        key = b ? 'U:' + b.dataset.unit : l ? '*title' : m ? m.dataset.metric : '*tile';
+      } catch (e) {}
+      const h = this.state.hov;
+      if (!h || h.scr !== scr || h.k !== k || h.key !== key) this.setState({ hov: { scr, k, key } });
+    };
+  }
+  unhover = () => { if (this.state.hov) this.setState({ hov: null }); };
+  menuAt(scr, k) {
+    return (ev) => {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      // the click cover sits over the tile, so find the graph line under the pointer by position
+      let metric = null, unit = null;
+      try {
+        const els = document.elementsFromPoint(ev.clientX, ev.clientY);
+        const b = els.find((el) => el.dataset && el.dataset.unit), m = els.find((el) => el.dataset && el.dataset.metric), l = els.find((el) => el.dataset && el.dataset.label);
+        if (b) unit = b.dataset.unit; else if (l) unit = '*title'; else if (m) metric = m.dataset.metric;
+      } catch (e) {}
+      let x = 0, y = 0;
+      try {
+        const os = ev.currentTarget.closest('.os'), rc = os.getBoundingClientRect();
+        const W = this.state.screens[this.state.preset === 'seat' ? this.state.main : 0].W, z = rc.width / W;
+        x = (ev.clientX - rc.left) / z; y = (ev.clientY - rc.top) / z;
+      } catch (e) {}
+      this.setState({ menu: { scr, k, x, y, metric, unit } });
+    };
+  }
+  // one seat screen drawn at its own resolution with its own text units, scaled by z. Used for the small screens
+  // and for the SCREENS editor on the main display, so what you edit is laid out exactly like the real screen.
+  screenVM(sc, i, t, font, z, clickable) {
+      const s = this.state, B = this.units(sc.W, sc.H, sc.k, false);
+      const editing = s.app === 'screens', me = editing && i === s.target;
+      const c = this.cols(sc);
+      const bs = B.S * 0.3, e = Math.max(3, B.S * 0.02);
+      const bgGrid = t.decor ? `background-image:linear-gradient(${t.line}22 1px,transparent 1px),linear-gradient(90deg,${t.line}22 1px,transparent 1px);background-size:${B.u * 2}px ${B.u * 2}px;` : '';
+      return {
+        caption: 'Screen ' + (i + 1) + '  ·  ' + sc.W + '×' + sc.H, num: String(i + 1), label: 'SCREEN ' + (i + 1),
+        empty: sc.tiles.length === 0, badge: editing && !clickable, editing: me && !clickable,
+        tiles: (sc.full ? sc.tiles.slice(0, 1) : sc.tiles).map((tl, k) => { const vm = this.pageButtons(this.tileVM(tl, k, B, t, false, clickable, i), tl, k, sc, B, c, i, t);
+        if (clickable) {
+          vm.rclick = this.menuAt(i, k); vm.hover = this.hoverAt(i, k); vm.unhover = this.unhover;
+        } vm.sBox += sc.full ? 'grid-column:1 / -1;height:' + (sc.H - 2 * B.m) + 'px;' : this.place(tl, c); return vm; }),
+        sOuter: `width:${sc.W * z}px;height:${sc.H * z}px;overflow:hidden;border-radius:3px;box-shadow:0 0 0 1px #2a3036;--hov:${t.good};--line:${t.line}`,
+        sInner: `position:relative;width:${sc.W}px;height:${sc.H}px;transform:scale(${z});transform-origin:0 0;background-color:${t.bg};${bgGrid}color:${t.text};font-family:${font};text-transform:uppercase;overflow:hidden`,
+        sGrid: `display:grid;grid-template-columns:repeat(${c}, minmax(0, 1fr));gap:${B.g}px;padding:${B.m}px;align-items:start`,
+        sEmpty: `position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${B.u * 0.6}px;text-align:center;padding:${B.m}px`,
+        sEmptyTitle: `font-size:${B.u * 1.4}px;font-weight:700;color:${t.accent}`,
+        sEmptyNote: `font-size:${B.u * 0.7}px;color:${t.muted}`,
+        sBadge: `position:absolute;left:0;top:0;width:${bs}px;height:${bs}px;background:${me ? t.accent : t.muted};color:${t.bg};font-size:${bs * 0.64}px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:3`,
+        sOutline: `position:absolute;inset:0;box-shadow:inset 0 0 0 ${e}px ${t.accent};z-index:3;pointer-events:none`
+      };
+  }
+  renderVals() {
+    const s = this.state, t = THEMES[s.style], seat = s.preset === 'seat';
+    const ctxIdx = this.ctx(), ctx = s.screens[ctxIdx];
+    const mainSc = s.screens[seat ? s.main : 0];
+    const U = this.units(mainSc.W, mainSc.H, mainSc.k, true);
+    const Z = Math.min(900 / mainSc.W, 760 / mainSc.H);
+    const font = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", mono = "'Share Tech Mono', monospace";
+    const edge = Math.max(1.5, U.rowH * 0.045);
+    const chipBtn = (sel, extra) => `--edge:${sel ? t.accent : t.line};--ew:${edge}px;background:${sel ? t.accent : t.bg};color:${sel ? t.bg : t.text};box-shadow:inset 0 0 0 ${edge}px ${sel ? t.accent : t.line};font-size:${U.u * 0.85}px;font-weight:600;padding:0 ${U.u * 0.7}px;height:${U.rowH * 0.8}px;white-space:nowrap;${this.cut(t, U.u * 0.35)}${extra || ''}`;
+    const seg = (on) => `padding:6px 12px;border-radius:6px;font-size:13px;font-weight:500;${on ? 'background:#3a434b;color:#fff' : 'color:#b9c4cd'}`;
+    const gridBg = t.decor ? `background-image:linear-gradient(${t.line}22 1px,transparent 1px),linear-gradient(90deg,${t.line}22 1px,transparent 1px);background-size:${U.u * 2}px ${U.u * 2}px;` : '';
+
+    const presets = [['seat', 'Control seat (8 screens)'], ['lcd', 'LCD Wide 5 m'], ['tall', 'LCD Vertical']].map(([id, label]) => ({ label, style: seg(s.preset === id), click: () => this.setState({ preset: id, screens: id === 'seat' ? seatScreens() : id === 'tall' ? tallScreens() : lcdScreens(), main: 4, target: 0, app: 'dash', page: 'home' }) }));
+    const styles = ['belter'].map((id) => ({ label: THEMES[id].label, style: seg(s.style === id), click: () => this.setState({ style: id }) }));
+    const scales = [['auto', 'Auto']].map(([id, label]) => ({ label, style: seg(s.scale === id), click: () => this.setState({ scale: id }) }));
+
+    const ib = U.hh * 0.62;
+    const icons = [['grid', 'Grid', () => this.setState({ page: 'stub', app: 'dash' }), false], ['home', 'Home', () => this.setState({ app: 'dash', page: 'home' }), s.app === 'dash' && s.page !== 'stub']];
+    if (seat) icons.push(['screens', 'Screens on this seat', () => this.setState({ app: 'screens', page: 'home' }), s.app === 'screens']);
+    icons.push(['cog', 'Settings', () => this.setState({ page: 'stub' }), false]);
+    const M = {
+      name: seat ? 'CONTROL SEAT 2.5 M' : s.preset === 'tall' ? 'LCD VERTICAL' : 'LCD WIDE 5 M', grid: 'CONCORDIA RESEARCH STATION', decor: t.decor,
+      sOuter: `width:${mainSc.W * Z}px;height:${mainSc.H * Z}px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px #2a3036;--hov:${t.good};--line:${t.line}`,
+      sInner: `position:relative;width:${mainSc.W}px;height:${mainSc.H}px;transform:scale(${Z});transform-origin:0 0;background-color:${t.bg};${gridBg}color:${t.text};font-family:${font};text-transform:uppercase;display:flex;flex-direction:column;overflow:hidden`,
+      sHeader: `flex:none;height:${U.hh}px;background:${t.panel};border-bottom:${Math.max(2, U.H * 0.004)}px solid ${t.accent};display:flex;align-items:center;gap:${ib * 0.18}px;padding:0 ${U.m}px;box-sizing:border-box`,
+      sStripe: `flex:none;height:${Math.max(4, U.hh * 0.07)}px;width:34%;background:repeating-linear-gradient(-45deg,${t.accent} 0 ${U.hh * 0.06}px,transparent ${U.hh * 0.06}px ${U.hh * 0.12}px);opacity:0.75`,
+      sName: `font-size:${U.hh * 0.42}px;font-weight:700;color:${t.accent};line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.04em`,
+      sCrumb: `font-size:${U.hh * 0.22}px;color:${t.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:${U.hh * 0.04}px;font-family:${mono}`,
+      sOnline: `color:${t.good}`,
+      icons: icons.map(([k, label, click, on]) => ({ label, click, d: ICON[k], style: `flex:none;width:${ib}px;height:${ib}px;display:flex;align-items:center;justify-content:center;background:${on ? t.accent : t.bg};color:${on ? t.bg : t.muted};${this.cut(t, ib * 0.22)}`, sSvg: `width:${ib * 0.56}px;height:${ib * 0.56}px` })),
+      showChips: seat && s.app === 'screens',
+      chips: s.screens.map((sc, i) => i).filter((i) => i !== s.main).map((i) => ({ label: String(i + 1), click: () => this.setState({ target: i, page: 'home', sel: -1 }), style: chipBtn(i === s.target, `min-width:${U.rowH * 0.95}px;justify-content:center;display:flex;align-items:center;padding:0`) })),
+      sChipLabel: `flex:none;align-self:center;font-size:${U.u * 0.75}px;font-weight:700;color:${t.muted};letter-spacing:0.08em;margin-right:${U.g}px`,
+      sChipRow: `flex:none;display:flex;flex-wrap:wrap;gap:${U.g}px;padding:${U.m * 0.6}px ${U.m}px 0`,
+      sMakeMain: chipBtn(false),
+      sBar: `flex:none;display:flex;align-items:center;gap:${U.g * 2}px;height:${U.rowH}px;padding:0 ${U.m}px`,
+      sBarTitle: `flex:1;min-width:0;font-size:${U.u}px;font-weight:700;color:${t.accent};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0.04em`,
+      sBody: `flex:1;min-height:0;overflow-y:auto;padding:${U.m}px`,
+      sFoot: `flex:none;height:${U.u * 1.6}px;line-height:${U.u * 1.6}px;background:${t.panel};border-top:1px solid ${t.line};text-align:center;font-size:${U.u * 0.65}px;color:${t.muted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 ${U.m}px;font-family:${mono}`
+    };
+
+    // ---- the page ----
+    const aw = U.W - 2 * U.m;
+    const barBtn = (label, click, primary) => ({ label, click, style: `--edge:${primary ? t.accent : t.line};--ew:${edge}px;background:${primary ? t.accent : t.bg};color:${primary ? t.bg : t.text};box-shadow:inset 0 0 0 ${edge}px ${primary ? t.accent : t.line};font-size:${U.u * 0.85}px;font-weight:600;height:${U.rowH * 0.72}px;padding:0 ${U.u * 0.7}px;white-space:nowrap;${this.cut(t, U.u * 0.35)}` });
+    const P = { isPreview: false, prev: null, showBar: true, isTiles: false, isPick: false, isSet: false, isStub: false, barBtns: [], tiles: [], rows: [], rowsTop: [], hasPicker: false, showAdd: false };
+    if (s.page === 'home' && seat && s.app === 'screens') {
+      // the editor shows the chosen screen at its real shape, sizes and layout, scaled to fit
+      P.isPreview = true;
+      const ah = U.H - U.hh - Math.max(4, U.hh * 0.07) - U.rowH * 0.8 - U.m * 0.6 - 2 * U.m - U.u * 1.6 - U.u * 1.4;
+      P.showBar = false;
+      const pz = Math.min(aw / ctx.W, ah / ctx.H);
+      P.prev = this.screenVM(ctx, ctxIdx, t, font, pz, true);
+      P.prevCaption = 'SCREEN ' + (ctxIdx + 1) + '  ·  ' + ctx.W + ' × ' + ctx.H + '  ·  ' + (ctx.full ? 'FULLSCREEN' : this.cols(ctx) + ' COLUMNS') + '  ·  AS IT LOOKS';
+      P.sPrevCap = `font-size:${U.u * 0.65}px;color:${t.muted};font-family:${mono};margin-bottom:${U.u * 0.4}px`;
+      P.sPrevWrap = `display:flex;flex-direction:column;align-items:center`;
+      P.hint = 'CLICK  FULLSCREEN     RIGHT CLICK A WIDGET  MENU     RIGHT CLICK  BACK     WHEEL  PAGES';
+    } else if (s.page === 'home') {
+      P.showBar = false; P.isTiles = true;
+      if (ctx.full && ctx.tiles.length) {
+        P.tiles = [this.pageButtons(this.tileVM(ctx.tiles[0], 0, U, t, true, true, ctxIdx), ctx.tiles[0], 0, { W: U.W, H: U.H - U.hh, full: true }, U, 1, ctxIdx, t)]; P.tiles[0].rclick = this.menuAt(ctxIdx, 0); P.tiles[0].hover = this.hoverAt(ctxIdx, 0); P.tiles[0].unhover = this.unhover;
+        P.sGrid = 'height:100%';
+        P.hint = 'CLICK THE APP  OPEN IT';
+      } else {
+        const c = this.cols(ctx);
+        P.tiles = ctx.tiles.map((tl, i) => { const vm = this.pageButtons(this.tileVM(tl, i, U, t, false, true, ctxIdx), tl, i, { W: U.W, H: U.H - U.hh, full: false }, U, c, ctxIdx, t); vm.sBox += this.place(tl, c); vm.rclick = this.menuAt(ctxIdx, i); vm.hover = this.hoverAt(ctxIdx, i); vm.unhover = this.unhover; return vm; });
+        P.showAdd = true;
+        P.sGrid = `position:relative;display:grid;grid-template-columns:repeat(${c}, minmax(0, 1fr));gap:${U.g}px;align-items:start`;
+        P.hint = ctx.tiles.length ? 'CLICK A TILE  OPEN IT     + ADD APP     WHEEL  SCROLL' : '+ ADD APP  CHOOSE WHAT THIS SCREEN SHOWS';
+      }
+      P.sAddTile = `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${U.u * 0.3}px;grid-column:1 / -1;min-height:${U.u * (ctx.tiles.length ? 2.4 : 5)}px;--edge:${t.line};--ew:2px;background:transparent;color:${t.muted};font-size:${U.u * 0.85}px;font-weight:600;box-shadow:inset 0 0 0 2px ${t.line};${this.cut(t, U.u * 0.8)}`;
+      P.sPlus = `width:${U.u * 1.6}px;height:${U.u * 1.6}px`;
+      // + ADD APP sits under the shortest column (measured after each render, see placeAdd)
+      const ap = s.addPos;
+      if (ap && P.showAdd && ctx.tiles.length && !ctx.full) {
+        const bh = U.u * 2.4;
+        P.sAddTile += `position:absolute;left:${ap.left}px;top:${ap.top}px;width:${ap.width}px;height:${bh}px;min-height:0;box-sizing:border-box;grid-column:auto;`;
+        P.sGrid += `;min-height:${ap.top + bh}px`;
+      }
+      if (P.showAdd) { clearTimeout(this._addT); this._addT = setTimeout(() => this.placeAdd(), 0); }
+    } else if (s.page === 'tile' && ctx.tiles[s.tileIdx]) {
+      const tl = ctx.tiles[s.tileIdx];
+      P.title = (tl.v.title || APPS[tl.app].label); P.isTiles = true; P.sGrid = 'height:100%';
+      P.tiles = [this.tileVM(tl, s.tileIdx, U, t, true, false, ctxIdx)];
+      const isFirstFull = ctx.full && s.tileIdx === 0;
+      P.barBtns = [
+        barBtn('EDIT', () => this.setState({ page: 'set', draft: JSON.parse(JSON.stringify(tl)), editIdx: s.tileIdx }), true),
+        barBtn(isFirstFull ? 'SHOW AS TILE' : 'FULLSCREEN', () => { this.setScreen(ctxIdx, (sc) => { if (isFirstFull) sc.full = false; else { const x = sc.tiles.splice(s.tileIdx, 1)[0]; sc.tiles.unshift(x); sc.full = true; } return sc; }); this.setState({ page: 'home' }); }),
+        barBtn('REMOVE', () => { this.setScreen(ctxIdx, (sc) => { sc.tiles.splice(s.tileIdx, 1); return sc; }); this.setState({ page: 'home' }); }),
+        barBtn('< BACK', () => this.setState({ page: 'home' }))
+      ];
+      P.hint = 'EDIT  ITS SETTINGS     RIGHT CLICK  BACK';
+    } else if (s.page === 'cats') {
+      P.isPick = true; P.title = 'ADD APP';
+      const cw = Math.min(aw * 0.36, U.u * 9.5);
+      P.sPick = `display:flex;gap:${U.g * 2}px;align-items:flex-start`;
+      P.sCatCol = `flex:none;width:${cw}px;display:flex;flex-direction:column;gap:${U.g * 0.6}px`;
+      P.sAppCol = `flex:1;min-width:0;display:flex;flex-direction:column;gap:${U.g * 0.6}px`;
+      P.catBtns = CATS.map((c) => { const on = c.id === s.cat; return { label: c.label, d: ICON[c.id], click: () => this.setState({ cat: c.id }),
+        style: `display:flex;align-items:center;gap:${U.u * 0.45}px;height:${U.rowH * 0.8}px;padding:0 ${U.u * 0.5}px;background:${on ? t.accent : t.panel};color:${on ? t.bg : t.text};font-size:${U.u * 0.85}px;font-weight:700;letter-spacing:0.04em;${this.cut(t, U.u * 0.35)}`,
+        sIcon: `flex:none;width:${U.u * 0.95}px;height:${U.u * 0.95}px` }; });
+      const c = CATS.find((x) => x.id === s.cat);
+      P.appRows = c.apps.map((a, i) => { const A = APPS[a]; return { label: A.label, note: A.soon ? 'SOON' : A.blurb, code: CODE[c.id] + '/' + String(i + 1).padStart(2, '0'),
+        click: A.soon ? () => {} : () => this.setState({ page: 'set', draft: newTile(a), editIdx: -1 }),
+        style: `display:grid;grid-template-columns:auto 1fr;column-gap:${U.u * 0.6}px;align-items:baseline;padding:${U.u * 0.4}px ${U.u * 0.6}px;background:${t.panel};color:${A.soon ? t.line : t.text};${A.soon ? 'cursor:default;' : ''}${this.cut(t, U.u * 0.45)}`,
+        sCode: `grid-row:span 2;font-size:${U.u * 0.6}px;color:${A.soon ? t.line : t.accent};font-family:${mono}`,
+        sLabel: `font-size:${U.u * 0.95}px;font-weight:700;letter-spacing:0.04em`,
+        sNote: `font-size:${U.u * 0.62}px;color:${A.soon ? t.line : t.muted}` }; });
+      P.barBtns = [barBtn('< BACK', () => this.goBack())];
+      P.hint = 'LEFT  CATEGORY     RIGHT  CLICK AN APP     RIGHT CLICK  BACK';
+    } else if (s.page === 'set' && s.draft) {
+      const d = s.draft, A = APPS[d.app];
+      P.isSet = true; P.title = A.label + '  //  SETTINGS';
+      const setV = (patch) => this.setState({ draft: Object.assign({}, d, { v: Object.assign({}, d.v, patch) }) });
+      const textRow = (label, val, ph, fn) => ({ label, isText: true, isChips: false, value: val, ph, input: (e) => fn(e.target.value.toUpperCase().slice(0, 32)), opts: [] });
+      P.rowsTop = [textRow('WIDGET LABEL', d.v.title || '', 'EMPTY = NO HEADER', (x) => setV({ title: x }))];
+      P.rows = (A.set || []).map((k) => {
+        const S = SET[k];
+        if (S.text) return textRow(S.label, d.v[k] || '', S.ph, (x) => setV({ [k]: x }));
+        return { label: S.label, isText: false, isChips: true, value: '', ph: '', input: null,
+          opts: (k === 'show' ? (A.metrics || []) : S.opts).map((o) => { const on = S.multi ? d.v[k].includes(o) : d.v[k] === o; return { label: o, style: chipBtn(on), click: () => setV({ [k]: S.multi ? (on ? d.v[k].filter((x) => x !== o) : d.v[k].concat([o])) : o }) }; }) };
+      });
+      if (A.pick) {
+        P.hasPicker = true;
+        P.byChips = ['GRID', 'GROUP', 'BLOCK'].map((o) => ({ label: o, style: chipBtn(d.v.by === o), click: () => setV({ by: o, text: '' }) }));
+        P.findIsChips = d.v.by === 'GRID';
+        P.findIsText = d.v.by !== 'GRID';
+        P.findLabel = d.v.by === 'GRID' ? 'WHICH GRID' : d.v.by === 'GROUP' ? 'FILTER GROUPS' : 'FILTER BLOCKS';
+        P.findText = d.v.text || ''; P.findPh = d.v.by === 'GROUP' ? 'TYPE PART OF A GROUP NAME' : 'TYPE PART OF A BLOCK NAME';
+        P.findInput = (e) => setV({ text: e.target.value.toUpperCase().slice(0, 32) });
+        P.findChips = GRIDS.map((g) => ({ label: g, style: chipBtn(d.v.grid === g), click: () => setV({ grid: g }) }));
+        P.modeChips = ['ALL', 'SELECT'].map((o) => ({ label: o, style: chipBtn(d.v.mode === o), click: () => setV({ mode: o }) }));
+        P.modeNote = d.v.mode === 'ALL' ? 'EVERY MATCH, NEW ONES TOO' : 'TICKED ONES STAY ON TOP  ·  FILTER AGAIN TO ADD MORE';
+        const sel = d.v.mode === 'SELECT';
+        const pinned = sel ? d.v.picked.map((k) => itemOf(d.app, k)).filter(Boolean) : [];
+        const list = pinned.concat(matches(d.app, d.v).filter((it) => !sel || !d.v.picked.includes(it.key)));
+        P.noMatches = list.length === 0;
+        P.matches = list.map((b) => {
+          const on = !sel || d.v.picked.includes(b.key);
+          return { name: b.name, meta: b.meta,
+            click: () => { if (sel) setV({ picked: on ? d.v.picked.filter((x) => x !== b.key) : d.v.picked.concat([b.key]) }); },
+            style: `display:flex;align-items:center;gap:${U.u * 0.5}px;width:100%;min-height:${U.rowH * 0.75}px;padding:0 ${U.u * 0.4}px;box-sizing:border-box;background:${t.panel};${d.v.mode === 'ALL' ? 'cursor:default;' : ''}`,
+            sTick: `flex:none;width:${U.u * 0.8}px;height:${U.u * 0.8}px;box-shadow:inset 0 0 0 ${edge}px ${on ? t.accent : t.line};background:${on ? t.accent : 'transparent'};${d.v.mode === 'ALL' ? 'opacity:0.55;' : ''}`,
+            sName: `flex:1;min-width:0;font-size:${U.u * 0.85}px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`,
+            sMeta: `flex:none;font-size:${U.u * 0.55}px;color:${t.muted};font-family:${mono};white-space:nowrap` };
+        });
+        P.sList = `display:flex;flex-direction:column;gap:${U.g * 0.5}px;padding:${U.g}px 0 ${U.u * 0.4}px;border-bottom:1px solid ${t.line}`;
+      }
+      P.sSetRow = `display:flex;flex-wrap:wrap;align-items:center;gap:${U.g}px ${U.u}px;padding:${U.u * 0.3}px 0;border-bottom:1px solid ${t.line}`;
+      P.sSetLabel = `flex:none;width:${Math.min(aw * 0.26, U.u * 8.5)}px;font-size:${U.u * 0.75}px;color:${t.muted};font-weight:600;letter-spacing:0.04em`;
+      P.sChips = `flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:${U.g}px;min-width:0`;
+      P.sNote = `font-size:${U.u * 0.6}px;color:${t.muted};font-family:${mono}`;
+      P.sInput = `flex:1;min-width:${U.u * 6}px;height:${U.rowH * 0.8}px;background:${t.panel};color:${t.text};border:2px solid ${t.line};font-size:${U.u * 0.85}px;padding:0 ${U.u * 0.5}px;text-transform:uppercase;outline-color:${t.accent};box-sizing:border-box`;
+      const place = () => {
+        this.setScreen(ctxIdx, (sc) => { if (s.editIdx >= 0) sc.tiles[s.editIdx] = d; else sc.tiles.push(d); return sc; });
+        this.setState(s.editIdx >= 0 && s.app !== 'screens' ? { page: 'tile', tileIdx: s.editIdx } : { page: 'home' });
+      };
+      P.barBtns = [barBtn(s.editIdx >= 0 ? 'DONE' : 'PLACE', place, true), barBtn('< BACK', () => this.goBack())];
+      P.hint = (A.pick ? 'FIND BLOCKS  ·  ALL OR SELECT     ' : '') + (s.editIdx >= 0 ? 'DONE  SAVE' : 'PLACE  PUT IT ON THE SCREEN') + '     RIGHT CLICK  BACK';
+    } else {
+      P.isStub = true; P.title = 'NOT IN THIS MOCKUP'; P.stub = 'THE GRID BROWSER AND SETTINGS WORK AS THEY DO IN GAME TODAY';
+      P.sStub = `font-size:${U.u}px;color:${t.muted};text-align:center;padding-top:${U.u * 3}px`;
+      P.barBtns = [barBtn('< BACK', () => this.setState({ page: 'home' }))];
+      P.hint = 'RIGHT CLICK  BACK';
+    }
+
+    // ---- the seat's other screens (bare) ----
+    const bare = !seat ? [] : s.screens.map((sc, i) => ({ sc, i })).filter((x) => x.i !== s.main).map(({ sc, i }) => {
+      return this.screenVM(sc, i, t, font, 0.42, false);
+    });
+
+    // ---- the widget context menu ----
+    const CM = { open: false };
+    const mt = s.menu && s.screens[s.menu.scr] && s.screens[s.menu.scr].tiles[s.menu.k];
+    if (mt) {
+      const { scr, k } = s.menu, sc = s.screens[scr], close = (ev) => { if (ev && ev.preventDefault) { ev.preventDefault(); ev.stopPropagation(); } this.setState({ menu: null }); };
+      // the menu stays open while you work in it: only a click off it or another right click closes it
+      const act = (fn) => () => { fn(); };
+      const shut = (fn) => () => { fn(); this.setState({ menu: null }); };
+      const upd = (fn) => this.setScreen(scr, (x) => { fn(x); return x; });
+      const hasLook = (APPS[mt.app].set || []).some((x) => x === 'look' || x === 'blook');
+      const q = U.u * 0.72, mw = q * 11, ih = q * 1.75, n = 3;
+      // the menu is the tool: what you right-clicked (one value, one button) gets its own rows at the top
+      const metric = s.menu.metric || null, unit = s.menu.unit || null, target = metric || unit;
+      const hidN = (mt.v.hidden || []).length;
+      const unitName = unit ? (unit === '*ALL' ? (mt.v.title || APPS[mt.app].label) : unit.slice(2)) : '';
+      const isTitle = unit === '*title', isBtn = unit && !isTitle;
+      const mh = q * 1.6 + q + ih + (hasLook ? q + ih : 0) + (!metric && !unit ? q + ih : 0) + (target ? q + ih : 0) + (metric || (!unit && hasLook) ? 3 * (q + ih) : 0) + (mt.app === 'twr' && !unit && metric !== 'GRAVITY' ? q + ih : 0) + (isBtn ? ih : 0) + (hidN ? ih : 0) + n * ih + q;
+      const maxH = U.H - 2 * U.m, x = Math.max(U.m, Math.min(s.menu.x, U.W - mw - U.m)), y = Math.max(U.m, Math.min(s.menu.y, U.H - Math.min(mh, maxH) - U.m));
+      const item = (label, fn, danger, off) => ({ label, click: off ? () => {} : act(fn),
+        style: `display:flex;align-items:center;width:100%;height:${ih}px;padding:0 ${q * 0.6}px;font-size:${q * 0.85}px;font-weight:600;color:${off ? t.line : danger ? t.bad : t.text};letter-spacing:0.04em;box-sizing:border-box;${off ? 'cursor:default;' : ''}` });
+      CM.open = true; CM.close = close;
+      CM.title = mt.v.title || APPS[mt.app].label;
+      // the name line at the top is the thing you right-clicked, and you can type over it:
+      // the widget (empty = no header), one value, or one button (empty = back to its own name)
+      const NM = mt.v.names || {}, named = metric || (isBtn ? unit : null);
+      const setV = (patch) => upd((x) => { x.tiles[k] = Object.assign({}, x.tiles[k], { v: Object.assign({}, x.tiles[k].v, patch) }); });
+      if (named) { const own = metric || unitName; CM.nameVal = NM[named] || own; CM.namePh = own;
+        CM.rename = (e) => { const val = e.target.value.toUpperCase().slice(0, 32), n2 = Object.assign({}, NM); if (val && val !== own) n2[named] = val; else delete n2[named]; setV({ names: n2 }); }; }
+      else { CM.nameVal = mt.v.title; CM.namePh = 'NO NAME = NO HEADER';
+        CM.rename = (e) => setV({ title: e.target.value.toUpperCase().slice(0, 32) }); }
+      const lookKey = (APPS[mt.app].set || []).includes('blook') ? 'blook' : 'look';
+      CM.widths = SET.size.opts.map((o) => ({ label: o, click: act(() => upd((x) => { const v2 = Object.assign({}, x.tiles[k].v, { size: o }); delete v2.perRow; x.tiles[k] = Object.assign({}, x.tiles[k], { v: v2 }); })),
+        style: chipBtn((mt.v.size || '1') === o, `flex:1;display:flex;align-items:center;justify-content:center;padding:0;height:${ih * 0.9}px;font-size:${q * 0.85}px`) }));
+      const isFull = sc.full && k === 0;
+      const setLook = (o) => setV({ [lookKey]: o });
+      CM.hasLook = hasLook;
+      // right click on one graph line: pick that line's colour (AUTO = the theme's own)
+      CM.hasColor = !!target; CM.colorLabel = isTitle ? 'HEADER COLOUR' : isBtn ? 'BUTTON COLOUR' : 'COLOUR';
+      const freshT = () => this.state.screens[scr].tiles[k];
+      // LIFT WITH: one value (right click it) or the whole widget (right click the widget)
+      CM.hasDir = mt.app === 'twr' && !unit && metric !== 'GRAVITY';
+      const sideNow = (kk) => (mt.v.side || {})[kk] || mt.v.dir;
+      CM.dirs = !CM.hasDir ? [] : SET.dir.opts.map((o) => ({ label: o,
+        click: act(() => metric ? setV({ side: Object.assign({}, freshT().v.side || {}, { [metric]: o }) }) : setV({ dir: o, side: {} })),
+        style: chipBtn(metric ? sideNow(metric) === o : (mt.v.dir === o && !Object.keys(mt.v.side || {}).some((kk) => mt.v.side[kk] !== o)), `flex:1;display:flex;align-items:center;justify-content:center;padding:0;height:${ih * 0.9}px;font-size:${q * 0.72}px`) }));
+      // SHOW / SCALE / WARN ZONES: right click one value = just that value; right click the widget = every value in it
+      const vrows = (!unit && mt.app !== 'clock') ? this.tileVM(mt, k, U, t, false, false, scr).rows : [];
+      const keys = metric ? [metric] : vrows.map((r) => r.key);
+      const rowOf = (kk) => vrows.find((r) => r.key === kk);
+      CM.hasZones = keys.length > 0;
+      CM.showLabel = metric ? 'SHOW' : 'SHOW  ·  ALL VALUES';
+      const chip = (on, fs) => chipBtn(on, `flex:1;display:flex;align-items:center;justify-content:center;padding:0;height:${ih * 0.9}px;font-size:${q * fs}px`);
+      const fresh = () => this.state.screens[scr].tiles[k];
+      const allIs = (fn) => keys.length > 0 && keys.every(fn);
+      // scale: no AUTO chip - the starting choice already follows the value (signed = - 0 +, the rest 0 -> MAX)
+      const isCentre = (kk) => { const r = rowOf(kk); return r ? r.centred : ((mt.v.scale || {})[kk] === 'CENTRE'); };
+      const centreAll = allIs(isCentre), zeroAll = allIs((kk) => !isCentre(kk));
+      CM.scales = !keys.length ? [] : [['ZERO', '0 → MAX', zeroAll], ['CENTRE', '−  0  +', centreAll]].map(([z, label, on]) => ({ label, click: act(() => {
+        const ss = Object.assign({}, fresh().v.scale || {}); keys.forEach((kk) => { ss[kk] = z; }); setV({ scale: ss }); }), style: chip(on, 0.72) }));
+      CM.parts = !keys.length ? [] : ['TXT', '#', 'UNIT', '%'].concat(mt.app === 'twr' ? ['SRC'] : []).concat((mt.v.look || 'LIST') === 'LIST' ? ['BAR', 'DOTS'] : []).concat(mt.v.look === 'GAUGE' ? ['DIAL'] : []).map((o) => {
+        const on = allIs((kk) => ((mt.v.parts || {})[kk] || PARTS_DEF).includes(o));
+        return { label: o === 'SRC' ? '{ }' : o === 'DOTS' ? '· · ·' : o, style: chip(on, 0.8), click: () => {
+          // read the widget as it is now (the menu stays open while you toggle, so don't trust this render's copy)
+          const cur = fresh(), pp = Object.assign({}, cur.v.parts || {});
+          const onNow = keys.every((kk) => (pp[kk] || PARTS_DEF).includes(o));
+          keys.forEach((kk) => { const now = pp[kk] || PARTS_DEF; pp[kk] = onNow ? now.filter((x) => x !== o) : (now.includes(o) ? now : now.concat([o])); });
+          setV({ parts: pp }); } };
+      });
+      // warn zones: on 0 -> MAX the top or the bottom is bad; on - 0 + the middle (near zero) or the outer ends are bad
+      const zOf = (kk) => (mt.v.zones || {})[kk] || 'NONE';
+      CM.zones = !keys.length ? [] : [['NONE', 'NONE'], ['HIGH', centreAll ? 'OUTER = BAD' : 'HIGH = BAD'], ['LOW', centreAll ? 'MID = BAD' : 'LOW = BAD']].map(([z, label]) => ({ label,
+        click: act(() => { const zz = Object.assign({}, fresh().v.zones || {}); keys.forEach((kk) => { if (z === 'NONE') delete zz[kk]; else zz[kk] = z; }); setV({ zones: zz }); }),
+        style: chip(allIs((kk) => zOf(kk) === z), 0.72) }));
+      const cur = target && (mt.v.colors || {})[target];
+      CM.swatches = !target ? [] : LINE_COLS.map(([name, hex]) => ({ label: name, click: act(() => upd((x) => {
+        const cols = Object.assign({}, mt.v.colors || {}); if (hex) cols[target] = hex; else delete cols[target];
+        x.tiles[k] = Object.assign({}, mt, { v: Object.assign({}, mt.v, { colors: cols }) }); })),
+        style: `flex:1;height:${ih * 0.9}px;padding:0;background:${hex || t.accent};box-shadow:inset 0 0 0 ${(cur || null) === hex ? 3 : 0}px ${t.text};${hex ? '' : `background-image:linear-gradient(135deg,transparent 45%,${t.bg} 45%,${t.bg} 55%,transparent 55%);`}` }));
+      CM.looks = SET[lookKey].opts.map((o) => ({ label: o, d: LOOK_ICON[o], click: act(() => setLook(o)),
+        style: chipBtn((mt.v[lookKey] || SET[lookKey].def) === o, `flex:1;display:flex;align-items:center;justify-content:center;padding:0;height:${ih * 0.9}px`) }));
+      const lk = mt.v.look || 'LIST';
+      const isBtnW = lookKey === 'blook';
+      CM.hasPer = !metric && !unit && mt.app !== 'clock' && (isBtnW || vrows.length > 1);
+      const nV = isBtnW ? 6 : Math.max(1, vrows.length);
+      const perNow = isBtnW ? (Number(mt.v.perRow) || (this._perUsed || {})[scr + ':' + k] || 1)
+        : Math.max(1, Math.min(nV, Number(mt.v.perRow) || (['GAUGE', 'NUMBER', 'GRAPH'].includes(lk) ? PER_DEF : LIST_PER)[spanOf(mt)] || 1));
+      CM.pers = !CM.hasPer ? [] : [1, 2, 3, 4, 5, 6].filter((n) => n <= Math.max(perNow, nV)).map((n) => ({ label: String(n), click: act(() => setV({ perRow: n })), style: chip(perNow === n, 0.85) }));
+      CM.sIcon = `width:${q * 1.15}px;height:${q * 1.15}px;display:block`;
+      CM.hideBtn = isBtn ? [item('HIDE THIS BUTTON', () => upd((x) => { x.tiles[k] = Object.assign({}, mt, { v: Object.assign({}, mt.v, { hidden: (mt.v.hidden || []).concat([unit]) }) }); }))] : [];
+      CM.showHidden = hidN ? [item('SHOW ' + hidN + ' HIDDEN', () => upd((x) => { x.tiles[k] = Object.assign({}, mt, { v: Object.assign({}, mt.v, { hidden: [] }) }); }))] : [];
+      CM.edit = item('EDIT SETTINGS', () => this.setState({ page: 'set', draft: JSON.parse(JSON.stringify(mt)), editIdx: k, tileIdx: k, menu: null }));
+      // move left and right share one row
+      const half = (it, al) => Object.assign(it, { style: it.style.replace('width:100%', 'flex:1;width:auto') + `justify-content:${al};` });
+      CM.moves = [
+        half(item('◀  LEFT', () => { upd((x) => { const w = x.tiles.splice(k, 1)[0]; x.tiles.splice(k - 1, 0, w); }); this.setState({ menu: Object.assign({}, s.menu, { k: k - 1 }) }); }, false, k === 0 || sc.full), 'flex-start'),
+        half(item('RIGHT  ▶', () => { upd((x) => { const w = x.tiles.splice(k, 1)[0]; x.tiles.splice(k + 1, 0, w); }); this.setState({ menu: Object.assign({}, s.menu, { k: k + 1 }) }); }, false, k >= sc.tiles.length - 1 || sc.full), 'flex-end')
+      ];
+      CM.sMoveRow = `display:flex;border-top:1px solid ${t.line};border-bottom:1px solid ${t.line}`;
+      CM.remove = item('REMOVE', () => { upd((x) => { x.tiles.splice(k, 1); if (!x.tiles.length) x.full = false; }); this.setState({ sel: -1, menu: null }); }, true);
+      CM.sShade = 'position:absolute;inset:0;z-index:20';
+      CM.sScroll = 'flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain';
+      CM.sActs = `flex:none;border-top:1px solid ${t.line};margin-top:${q * 0.2}px;padding-top:${q * 0.2}px`;
+      CM.wheel = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+      CM.sBox = `position:absolute;left:${x}px;top:${y}px;width:${mw}px;max-height:${maxH}px;box-sizing:border-box;display:flex;flex-direction:column;z-index:21;background:${t.panel};box-shadow:inset 0 0 0 2px ${t.accent},0 ${q * 0.4}px ${q * 1.5}px #000a;--edge:${t.accent};--ew:2px;padding:${q * 0.4}px 0;${this.cut(t, q * 0.6)}`;
+      CM.sTitle = `padding:0 ${q * 0.6}px ${q * 0.3}px;font-size:${q * 0.9}px;font-weight:700;color:${t.accent};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid ${t.line};margin-bottom:${q * 0.3}px`;
+      CM.sName = `display:block;width:100%;box-sizing:border-box;height:${ih}px;padding:0 ${q * 0.6}px;margin-bottom:${q * 0.3}px;background:transparent;border:none;border-bottom:1px solid ${t.line};outline:none;color:${t.accent};font:inherit;font-size:${q * 0.9}px;font-weight:700;letter-spacing:0.04em;cursor:text`;
+      CM.sLabel = `padding:0 ${q * 0.6}px;font-size:${q * 0.6}px;color:${t.muted};font-family:${mono}`;
+      CM.sRow = `display:flex;gap:${q * 0.3}px;padding:${q * 0.2}px ${q * 0.6}px ${q * 0.3}px`;
+    }
+    const mainCaption = seat
+      ? `Main display: screen ${s.main + 1} of the control seat, ${mainSc.W}×${mainSc.H}, text scale ${U.uiK.toFixed(2)}×. The SCREENS icon sets up the others.`
+      : `${s.preset === 'tall' ? 'LCD Vertical' : 'LCD Wide 5 m'}, ${mainSc.W}×${mainSc.H}, text scale ${U.uiK.toFixed(2)}×.`;
+    return {
+      presets, styles, scales, M, P, CM, bare, isSeat: seat, mainCaption,
+      back: (e) => { if (e && e.preventDefault) e.preventDefault(); this.goBack(); },
+      openCats: () => this.setState({ page: 'cats' }),
+      makeMain: () => { if (!seat) return; const old = s.main; this.setState({ main: s.target, target: old, app: 'dash', page: 'home' }); }
+    };
+  }
+}
+
+DC.start();
+{const tell=()=>{try{parent.postMessage({se2xDemoHeight:document.documentElement.scrollHeight},"*");}catch(e){}};
+ const demoSizeRO=new ResizeObserver(tell);demoSizeRO.observe(document.getElementById("dc-root"));tell();}
+</script>
+</body></html>

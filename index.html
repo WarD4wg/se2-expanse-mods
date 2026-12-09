@@ -1,0 +1,864 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SE2 Expanse Mods</title>
+<meta name="claude:search" content="Hub page for the SE2 Expanse Mods collection, a set of Space Engineers 2 mods inspired by The Expanse. Visitors browse a road map of the mods with a page for each, play with a touchscreen LCD prototype, see community mods being considered, read the dev log and find community links. Styled like a ship's tactical console, with an animated solar system plot, bracketed HUD panels and drive-orange accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=Permanent+Marker&display=swap">
+<style>
+/* VOICE  occasion: a mod collection's home port, told like a ship's console
+   IDEA   the tactical/nav display on a gunship bridge: system plot, bracketed panels, status lights
+   PICTURE animated system plot (Sun to Jupiter, the Belt, Ceres) with a ship flipping mid-burn
+   COLOUR void black-teal ground, HUD cyan for structure, drive-plume orange as the one hot accent
+   TYPE   Michroma (wide display) + Chakra Petch (console labels) + Barlow (reading)
+   LAYOUT plot full bleed behind the title on laptops; on phones the plot sits above the title */
+:root{
+  color-scheme:dark;
+  --void:#05090c;
+  --hull:#0a1217;
+  --panel:#0e1a20;
+  --line:#1c343b;
+  --line-hi:#2b545d;
+  --text:#d9e7ea;
+  --muted:#86a1a8;
+  --hud:#5ed6dc;
+  --hud-dim:#2f8f96;
+  --plume:#ff7a2e;
+  --plume-hot:#ffd29a;
+  --ok:#5fd39a;
+  --wip:#f2b443;
+  --plan:#7f939b;
+  --alert:#ff5a4f;
+  --display:"Michroma","Eurostile","Arial Black",sans-serif;
+  --ui:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--void);color:var(--text);font:17px/1.6 var(--body);overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+a{color:var(--hud)}
+:focus-visible{outline:2px solid var(--plume);outline-offset:3px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,4vw,40px);line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
+h3{font-family:var(--ui);font-weight:600;text-transform:uppercase;letter-spacing:.04em;line-height:1.15}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.tag{font-family:var(--ui);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--hud)}
+.tag::before{content:"// ";color:var(--hud-dim)}
+
+/* HUD bracket frame: thin border plus bright corner brackets */
+.brk{position:relative;border:1px solid var(--line);background:
+ linear-gradient(var(--hud),var(--hud)) left top/16px 2px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) left top/2px 16px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) right top/16px 2px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) right top/2px 16px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) left bottom/16px 2px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) left bottom/2px 16px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) right bottom/16px 2px no-repeat,
+ linear-gradient(var(--hud),var(--hud)) right bottom/2px 16px no-repeat,
+ var(--panel)}
+.cut{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:rgba(5,9,12,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:10px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:18px;letter-spacing:.18em}
+.mark small{font-family:var(--ui);font-size:13px;letter-spacing:.1em;color:var(--muted)}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}
+.bar nav a{font-family:var(--ui);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center}
+.bar nav a:hover{color:var(--hud)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:var(--void)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;padding-block:clamp(56px,9vw,112px) clamp(40px,6vw,72px);display:grid;gap:22px;min-height:min(86svh,680px);align-content:end}
+.pill{display:inline-flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:6px 14px;border:1px solid var(--line-hi);background:rgba(5,9,12,.75);font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--wip)}
+.pill i{width:8px;height:8px;background:var(--wip);box-shadow:0 0 10px var(--wip);animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7.4vw,88px);line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.hero h1 span{display:block;color:var(--plume);letter-spacing:.32em;text-shadow:0 0 36px rgba(255,122,46,.4)}
+.lede{max-width:54ch;font-size:clamp(17px,2vw,20px);margin:0;color:var(--text)}
+.lede em{font-style:normal;color:var(--plume-hot)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;font-family:var(--ui);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--void);background:var(--plume);border:0;cursor:pointer;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.btn.ghost{background:var(--line-hi);color:var(--text)}
+.btn:hover{filter:brightness(1.12)}
+.readout{display:grid;grid-template-columns:repeat(4,max-content);gap:0;width:max-content;max-width:100%;border:1px solid var(--line);background:rgba(5,9,12,.7)}
+.readout div{padding:10px 18px;border-left:1px solid var(--line);font-family:var(--ui);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.readout div:first-child{border-left:0}
+.readout b{display:block;font-family:var(--display);font-weight:400;font-size:28px;line-height:1.2;color:var(--hud);font-variant-numeric:tabular-nums}
+
+/* sections */
+section{padding-block:clamp(48px,7vw,84px)}
+.alt{background:var(--hull);border-block:1px solid var(--line)}
+.head{display:grid;gap:10px;margin-bottom:30px;max-width:64ch}
+.head p{margin:0;color:var(--muted)}
+
+.modular{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.modular div{padding:24px;display:grid;gap:8px;align-content:start}
+.modular h3{font-size:22px;color:var(--plume-hot)}
+.modular p{margin:0;color:var(--muted);font-size:16px}
+.modular .n{font-family:var(--ui);font-size:13px;color:var(--hud-dim);letter-spacing:.1em}
+
+/* road map lanes */
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.lane{display:grid;gap:12px}
+.lane-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);background:var(--void);font-family:var(--ui);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+.lane-h b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--text)}
+.card{display:grid;gap:4px;padding:16px 18px;color:var(--text);text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateX(4px);background-color:#11222a}
+.card h3{font-size:20px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card .top{display:flex;justify-content:space-between;gap:10px}
+.card .go{font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--plume);margin-top:6px}
+.card.done{border-left:3px solid var(--ok)}
+.card.wip{border-left:3px solid var(--wip)}
+.lane .none{font-family:var(--ui);color:var(--muted);padding:6px 4px}
+/* mod page */
+#modview{padding-block:clamp(32px,5vw,64px)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-family:var(--ui);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--hud);text-decoration:none}
+.mod-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;margin:8px 0 28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.mod-head h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,56px);line-height:1.05;letter-spacing:.04em;text-transform:uppercase}
+.mod-head p{margin:10px 0 0;max-width:62ch;font-size:18px}
+.mod-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.mod-body .panel{padding:22px 24px;display:grid;gap:10px}
+.mod-body ul{margin:0;padding-left:20px;color:var(--muted)}
+.mod-body li{margin-bottom:4px}
+.mod-body li b{color:var(--text);font-weight:600}
+.apps{display:flex;flex-wrap:wrap;gap:8px}
+.apps span{font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.08em;padding:6px 10px;border:1px solid var(--line-hi);color:var(--hud);background:var(--void)}
+.demo{margin-top:28px;display:grid;gap:12px}
+.demo-frame{border:1px solid var(--line-hi);background:#101315;overflow:hidden}
+.demo-frame{position:relative;height:1260px}
+.demo-frame iframe{position:absolute;left:0;top:0;display:block;width:1360px;height:1260px;border:0;transform-origin:0 0}
+.demo small{color:var(--muted);font-size:14px}
+.tbl{margin-top:32px;display:grid;gap:14px}
+.tbl h2{font-size:clamp(20px,2.4vw,28px)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--hud);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-hi);background:var(--void)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--muted);vertical-align:top}
+td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+tbody tr:hover td{background:rgba(94,214,220,.04)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px}.stack td::before{content:attr(data-l);font-family:var(--ui);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--hud-dim)}.stack td:first-child{white-space:normal}}
+.yt{margin:28px auto 0;position:relative;aspect-ratio:16/9;max-width:960px;background:var(--void);border:1px solid var(--line-hi)}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid{margin-top:16px;display:flex;align-items:center;gap:20px;padding:22px 24px;color:var(--text);text-decoration:none;font-family:var(--ui);letter-spacing:.04em}
+.vid b{font-size:20px;text-transform:uppercase}
+.vid span:last-child{color:var(--muted)}
+.vid span b{color:var(--text)}
+.play{flex:none;width:64px;height:64px;background:var(--plume);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);position:relative}
+.play::after{content:"";position:absolute;left:26px;top:20px;border-left:18px solid var(--void);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.vid:hover .play{filter:brightness(1.15)}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin:0 0 24px;border-bottom:1px solid var(--line-hi);position:sticky;top:64px;z-index:3;background:var(--void)}
+.tab{font:600 14px var(--ui);letter-spacing:.1em;text-transform:uppercase;min-height:46px;padding:0 18px;background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--plume);border-bottom-color:var(--plume)}
+.tabp .tbl:first-child{margin-top:0}
+.lines{display:grid;gap:18px}
+.line{padding:20px 22px;display:grid;gap:16px}
+.line-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.line-h h3{font-size:20px;color:var(--plume-hot)}
+.line-h p{margin:0;color:var(--muted);font-size:15px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 0}
+.node{display:grid;align-content:center;gap:2px;min-width:110px;padding:10px 14px;background:var(--void);border:1px solid var(--line-hi);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.node b{font:600 15px var(--ui);letter-spacing:.03em;text-transform:uppercase;color:var(--text)}
+.node small{font:500 12px var(--ui);color:var(--muted);letter-spacing:.04em}
+.node.raw{background:#2a1d10;border-color:#6b4a22}
+.node.raw b{color:#f2c58a}
+.node.mid{background:#0c2226;border-color:var(--hud-dim)}
+.node.mid b{color:var(--hud)}
+.node.out{background:#331a0b;border-color:var(--plume)}
+.node.out b{color:var(--plume-hot)}
+.arw{display:flex;align-items:center;min-width:120px;flex:0 1 150px;position:relative;padding:0 14px 0 6px}
+.arw::before{content:"";position:absolute;left:4px;right:12px;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--plume) 0 6px,transparent 6px 10px)}
+.arw::after{content:"";position:absolute;right:4px;top:calc(50% - 6px);border-left:10px solid var(--plume);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.arw span{position:relative;margin:0 auto;padding:2px 8px;background:var(--panel);font:600 12px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text);text-align:center;transform:translateY(-14px)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.legend .node{min-width:0;padding:6px 12px}
+.legend .arw{min-width:140px}
+@media(max-width:600px){.flow{flex-direction:column;align-items:stretch}.arw{min-height:52px;flex:none;padding:0;justify-content:flex-start}.arw::before{left:20px;right:auto;top:4px;bottom:12px;width:2px;height:auto;background:repeating-linear-gradient(180deg,var(--plume) 0 6px,transparent 6px 10px)}.arw::after{left:15px;right:auto;top:auto;bottom:2px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid var(--plume);border-bottom:0}.arw span{transform:none;margin:0 0 0 34px}.tabs{top:0;position:static}}
+.prog{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:8px}
+.pbar{flex:1 1 90px;height:6px;background:var(--line);min-width:80px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--hud-dim),var(--hud))}
+.card.done .pbar i{background:var(--ok)}
+.pct{font:600 14px var(--ui);color:var(--text);font-variant-numeric:tabular-nums}
+.pnote{flex-basis:100%;font:italic 400 14px var(--body);color:var(--muted)}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border:1px solid var(--line);background:var(--void);margin-bottom:24px}
+.meta>div{padding:14px 18px;border-right:1px solid var(--line)}
+.meta .ml{font:600 12px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--hud-dim)}
+.meta p{margin:6px 0 0}
+.meta .prog{margin-top:6px}
+.req{margin-top:32px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}
+.req h3{font-size:20px}
+.req p{margin:4px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;border:1px solid var(--line);margin-bottom:28px;background:var(--void)}
+.stats div{padding:14px 18px;border-right:1px solid var(--line);font-family:var(--ui);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.2;color:var(--hud)}
+.nav-mods{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+/* roster */
+.filters{display:flex;flex-wrap:wrap;gap:0;margin-bottom:18px;border:1px solid var(--line);width:max-content;max-width:100%}
+.chip{font-family:var(--ui);font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;min-height:44px;padding:0 16px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chip:last-child{border-right:0}
+.chip:hover{color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--hud);color:var(--void)}
+.roster{list-style:none;margin:0;padding:6px 0}
+.roster li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.roster li:last-child{border-bottom:0}
+.roster li:hover{background:rgba(94,214,220,.05)}
+.code{font-family:var(--ui);font-weight:600;font-size:14px;color:var(--hud-dim);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.roster h3{font-size:21px}
+.roster p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.cat{font-family:var(--ui);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--hud)}
+.state{display:inline-flex;align-items:center;gap:8px;font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.state::before{content:"";width:10px;height:10px;background:currentColor;box-shadow:0 0 8px currentColor}
+.state.done{color:var(--ok)}
+.state.wip{color:var(--wip)}
+.state.plan{color:var(--plan)}
+.state.plan::before{background:transparent;border:2px solid currentColor;box-shadow:none}
+.empty{color:var(--muted);font-family:var(--ui);padding:16px 20px}
+
+/* feature */
+.feature{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:start}
+.copy{display:grid;gap:16px}
+.copy p{margin:0;max-width:58ch}
+.copy h2{font-size:clamp(26px,3.6vw,44px)}
+.copy ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--muted)}
+.copy li{padding-left:22px;position:relative}
+.copy li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--plume)}
+.copy li b{color:var(--text);font-weight:600}
+.note{font-family:var(--ui);font-size:14px;color:var(--wip);border-left:2px solid var(--wip);padding-left:12px;letter-spacing:.03em}
+.console{padding:24px;display:grid;gap:16px;font-family:var(--ui)}
+.console label{display:grid;gap:8px;color:var(--muted);font-size:15px;letter-spacing:.04em}
+.console label span{color:var(--text)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--hud-dim),var(--plume))}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--hud-dim),var(--plume))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-12px;background:var(--plume-hot);border:2px solid var(--void);box-shadow:0 0 10px var(--plume)}
+input[type=range]::-moz-range-thumb{width:16px;height:26px;border-radius:0;background:var(--plume-hot);border:2px solid var(--void);box-shadow:0 0 10px var(--plume)}
+select{font:16px var(--ui);background:var(--void);color:var(--text);border:1px solid var(--line-hi);padding:10px;min-height:44px;width:100%}
+.big{font-family:var(--display);font-size:clamp(32px,4.4vw,46px);color:var(--plume-hot);line-height:1.1;text-shadow:0 0 24px rgba(255,122,46,.35);font-variant-numeric:tabular-nums}
+.big+span{color:var(--muted);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed var(--line-hi);padding-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.row span:first-child{color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.row span:last-child{color:var(--hud);white-space:nowrap}
+.console small{color:var(--muted);font-family:var(--body);font-size:13px;line-height:1.5}
+
+/* production explorer */
+#prodview{padding-block:clamp(32px,5vw,64px)}
+.px{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:24px;align-items:start}
+.px-side{padding:16px;display:grid;gap:10px;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.px-lab{font:600 13px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--hud)}
+#px-q{font:16px var(--body);background:var(--void);color:var(--text);border:1px solid var(--line-hi);padding:10px 12px;min-height:44px;width:100%}
+.px-list{display:grid;gap:14px}
+.px-grp b{display:block;font:600 12px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--hud-dim);margin-bottom:4px}
+.px-grp button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--muted);font:500 15px var(--body);padding:6px 8px;cursor:pointer;min-height:34px}
+.px-grp button:hover{color:var(--text);background:rgba(94,214,220,.06)}
+.px-grp button[aria-current="true"]{color:var(--void);background:var(--plume)}
+.px-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 24px;margin-bottom:16px}
+.px-head h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,38px);letter-spacing:.04em}
+.px-head p{margin:4px 0 0;color:var(--muted)}
+.px-tree-wrap{padding:22px}
+.px-tree{display:flex;min-width:max-content}
+.tr{display:flex;align-items:center}
+.tk{display:flex;flex-direction:column;gap:10px;position:relative;padding-right:14px}
+.tk::after{content:"";position:absolute;right:0;top:22px;bottom:22px;border-right:2px solid var(--plume);opacity:.7}
+.tk>.tr,.tk>.node{position:relative}
+.tm{display:flex;align-items:center;min-width:112px;position:relative;padding:0 14px 0 0}
+.tm::before{content:"";position:absolute;left:0;right:12px;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--plume) 0 6px,transparent 6px 10px)}
+.tm::after{content:"";position:absolute;right:2px;top:calc(50% - 6px);border-left:10px solid var(--plume);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.tm span{position:relative;margin:0 auto;padding:2px 8px;background:var(--panel);font:600 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text);transform:translateY(-14px);white-space:nowrap}
+.px-tree .node{min-width:0;white-space:nowrap;cursor:pointer}
+.px-tree .node em{font-style:normal;font:600 13px var(--ui);color:var(--muted);margin-right:6px}
+.px-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:16px}
+.px-more .panel{padding:18px 20px;display:grid;gap:10px;align-content:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 13px var(--ui);letter-spacing:.06em;padding:6px 10px;min-height:36px;border:1px solid var(--line-hi);color:var(--hud);background:var(--void);cursor:pointer}
+.chips button:hover{border-color:var(--plume);color:var(--plume-hot)}
+.alt{color:var(--muted);font-size:15px;margin:0}
+.alt b{color:var(--text);font-weight:600}
+@media(max-width:820px){.px{grid-template-columns:1fr}.px-side{position:static;max-height:none}.px-list{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+/* touchscreen screenshot */
+.shot{display:grid;gap:12px;padding:14px;text-decoration:none;color:var(--text)}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line-hi)}
+.shot-cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.shot .go{color:var(--plume)}
+.shot:hover img{border-color:var(--plume)}
+/* touchscreen mock */
+.lcd{padding:20px;display:grid;gap:14px;font-family:var(--ui)}
+.lcd-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--hud);border-bottom:1px solid var(--line-hi);padding-bottom:10px}
+.lcd-top span:last-child{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--void);border:1px solid var(--line-hi);padding:12px 14px;display:grid;gap:2px}
+.tile.wide{grid-column:1/-1}
+.tile span{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile b{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.6vw,26px);color:var(--text);white-space:nowrap}
+.tile i{display:block;height:4px;margin-top:6px;background:linear-gradient(90deg,var(--hud) var(--v),var(--line) var(--v))}
+.tile.warn i{background:var(--plume)}
+.tile.warn b{color:var(--plume-hot)}
+.lcd-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lcd-nav button{min-height:44px;font:600 14px var(--ui);letter-spacing:.08em;text-transform:uppercase;background:var(--line);color:var(--text);border:0;cursor:pointer}
+.lcd-nav button:first-child{background:var(--hud);color:var(--void)}
+.lcd small{color:var(--muted);font-family:var(--body);font-size:13px}
+
+/* dev log as tightbeam messages */
+.log{display:grid;gap:16px}
+.log article{padding:20px 24px;display:grid;gap:6px;border-left:3px solid var(--plume)}
+.log .hdr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;font-family:var(--ui);font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--hud-dim);text-transform:uppercase}
+.log time{color:var(--hud)}
+.log h3{font-size:22px}
+.log p{margin:0;color:var(--muted);max-width:70ch}
+
+/* comms */
+.comms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.comm{padding:24px;display:grid;gap:10px;align-content:start}
+.comm h3{font-size:24px}
+.comm p{margin:0;color:var(--muted);font-size:16px}
+.comm code{font-family:var(--ui);font-weight:600;color:var(--plume-hot);font-size:16px;overflow-wrap:anywhere}
+.comm .freq{font-family:var(--ui);font-size:13px;color:var(--hud-dim);letter-spacing:.1em}
+
+footer{border-top:1px solid var(--line);padding-block:32px;color:var(--muted);font-size:14px;background:var(--hull)}
+footer .wrap{display:grid;gap:10px}
+.belter{font-family:"Permanent Marker",var(--ui);font-size:clamp(20px,3vw,26px);color:var(--plume);transform:rotate(-1.5deg);width:max-content;max-width:100%}
+
+@media (max-width:900px){
+  .lanes,.mod-body{grid-template-columns:1fr}
+  .mod-head{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .feature{grid-template-columns:1fr}
+  .hero canvas{position:relative;height:300px}
+  .hero .wrap{min-height:0;padding-block:8px 44px}
+  .readout{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .readout div:nth-child(3){border-left:0}
+  .readout div:nth-child(n+3){border-top:1px solid var(--line)}
+  .roster li{grid-template-columns:minmax(0,1fr) auto;padding:14px 16px;gap:12px}
+  .roster .code{display:none}
+  .filters{width:100%}
+  .chip{flex:1 1 auto;border-bottom:1px solid var(--line)}
+}
+@media (max-width:440px){
+  .roster li{grid-template-columns:1fr}
+  .mark small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="mark">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="#5ed6dc" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M15 5 L22 20 L15 17 L8 20 Z" fill="#ff7a2e"/></svg>
+      SE2X <small>Expanse mods</small>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#roadmap">Road map</a>
+      <a href="#production">Production</a>
+      <a href="#screens">Touchscreens</a>
+      <a href="#log">Dev log</a>
+      <a href="#comms">Community</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <canvas id="plot" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="pill"><i></i>Pre-release · in the dry dock</span>
+    <h1>SE2 Expanse<span>Mods</span></h1>
+    <p class="lede">Expanding and styling Space Engineers 2. The SE1 mods we spent thousands of hours with, <em>rebuilt from scratch for SE2</em>: industry, real ores, orbits, the Sol system, Expanse weapons and the Epstein Drive.</p>
+    <div class="cta">
+      <a class="btn" href="#roadmap">See the road map</a>
+      <a class="btn ghost" href="#mod-touchscreens">Try the touchscreens</a>
+    </div>
+    <div class="readout" aria-label="Project status">
+      <div><b id="n-total">15</b>mods planned</div>
+      <div><b id="n-done">1</b>complete</div>
+      <div><b id="n-wip">2</b>in the dock</div>
+      <div><b>0</b>mega-packs</div>
+    </div>
+  </div>
+</div>
+
+<main>
+<div id="home">
+  <section>
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">How it ships</span>
+        <h2>Fly what you want</h2>
+        <p>There's no all-or-nothing pack. Each mod is published on its own once the collection is ready, so you build your own loadout.</p>
+      </div>
+      <div class="modular">
+        <div class="brk"><span class="n">SYS-A</span><h3>Standalone</h3><p>Every mod works by itself. None of them require each other.</p></div>
+        <div class="brk"><span class="n">SYS-B</span><h3>Built to stack</h3><p>Industry, ores, stone and scrap are designed together. Run them as a set and the production chains connect.</p></div>
+        <div class="brk"><span class="n">SYS-C</span><h3>Rebuilt, not ported</h3><p>Each mod is inspired by an SE1 favourite, then rebuilt for SE2's engine. Original authors are credited on every page.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" class="alt">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Flight plan</span>
+        <h2>Road map</h2>
+        <p><span id="n-sum">Fourteen mods</span>. Every mod has its own page: open one to see what it does and where it's at.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter road map by system" id="filters"></div>
+      <div class="lanes" id="lanes"></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap feature">
+      <div class="copy">
+        <span class="tag">Featured · complete · playable</span>
+        <h2>Touchscreen LCDs</h2>
+        <p>Every screen on your ship becomes a touchscreen you work by hand. Look at it and click. Smart widgets show the state of your grid, and the multiscreen manager sets up a whole bridge from one main screen.</p>
+        <ul>
+          <li><b>Look and touch</b> on any LCD, with scrolling and real keyboard typing</li>
+          <li><b>Smart widgets</b> in tiles, with the same layout and navigation on every screen</li>
+          <li><b>Data scopes</b>: this grid, sub grids, docked ships or everything</li>
+          <li><b>Multiscreen manager</b> to set up many displays from one main screen</li>
+          <li><b>Faction themes</b> so a Belter rock and a navy gunship look different</li>
+          <li><b>Performance tuned</b> for 100+ screens on one server</li>
+        </ul>
+        <p class="note">Built and optimised. The multiplayer port is ready to go once SE2 multiplayer ships.</p>
+        <div class="cta"><a class="btn" href="#mod-touchscreens">Try the prototype</a></div>
+      </div>
+      <a class="shot brk" href="#mod-touchscreens">
+        <img src="screen-belter.webp" width="900" height="450" alt="The main screen of a control seat in the Belter style: power overview gauges, hangar door tiles and an add app button">
+        <span class="shot-cap"><span>Control seat main screen · Belter style</span><span class="go">Try it →</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="watch">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Allied crews</span>
+        <h2>Community mods we're watching</h2>
+        <p>Some systems don't need rebuilding. Where another modder is already doing it well, we'd rather fly with theirs.</p>
+      </div>
+      <div class="comms">
+        <div class="comm brk">
+          <span class="freq">Aerodynamics · candidate</span>
+          <h3>FishFlight</h3>
+          <p>A community flight mod in development by DragonSlayer404. A candidate for our atmospheric flight in place of our own Aerodynamics mod.</p>
+          <code><a href="https://github.com/DragonSlayer404/FishFlight">github.com/DragonSlayer404/FishFlight</a></code>
+        </div>
+        <div class="comm brk">
+          <span class="freq">Open channel</span>
+          <h3>Know a good one?</h3>
+          <p>Suggest a mod or plugin for the collection. If it fits the Expanse feel and plays well with ours, we'll list it here.</p>
+          <div class="cta"><a class="btn" href="https://discord.com/channels/1579283133373882490/1579891183096832224">Suggest a mod or plugin</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="log" class="alt">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Tightbeam</span>
+        <h2>Dev log</h2>
+      </div>
+      <div class="log">
+        <article class="brk">
+          <div class="hdr"><time>Dev log 03 · Epstein Drive</time><span>Msg received · priority</span></div>
+          <h3>The drive flies</h3>
+          <p>The Epstein Drive is functionally complete. Thrust, fuel and plume all work in-game. It's now waiting on final models before reveal.</p>
+        </article>
+        <article class="brk">
+          <div class="hdr"><time>Dev log 02 · Industrial Overhaul</time><span>Msg received</span></div>
+          <h3>Industry takes shape</h3>
+          <p>Part of the way through the first pass on Industrial Overhaul. This one is the backbone of the collection and will keep growing long after release.</p>
+        </article>
+        <article class="brk">
+          <div class="hdr"><time>Dev log 01 · Better Stone</time><span>Msg received</span></div>
+          <h3>Better Stone is done</h3>
+          <p>The first mod in the collection is complete and waiting for launch day alongside the rest.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="comms">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Comms</span>
+        <h2>Join the crew</h2>
+        <p>Follow development, pitch ideas and get pinged only for the mods you care about.</p>
+      </div>
+      <div class="comms">
+        <div class="comm brk">
+          <span class="freq">Channel 1 · crew net</span>
+          <h3>Discord</h3>
+          <p>Live dev chat, per-mod channels, tester sign-ups and release pings.</p>
+          <div class="cta"><a class="btn" href="https://discord.gg/6DXJWHvVxT">Join the Discord</a></div>
+        </div>
+        <div class="comm brk">
+          <span class="freq">Channel 2 · requests</span>
+          <h3>Ideas and requests</h3>
+          <p>Want a feature in one of our mods, or know a mod or plugin we should fly with? Post it in the requests channel.</p>
+          <div class="cta"><a class="btn" href="https://discord.com/channels/1579283133373882490/1579891183096832224">Suggest a mod or plugin</a><a class="btn ghost" href="https://discord.com/channels/1579283133373882490/1579891183096832224">Request a feature</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="modview" hidden></div>
+<section id="prodview" hidden>
+  <div class="wrap">
+    <a class="back" href="#roadmap">← Road map</a>
+    <div class="head" style="margin-top:8px">
+      <span class="tag">Production explorer</span>
+      <h2>Every item, start to finish</h2>
+      <p>Pick any item to see its whole production line, back to the raw deposit, with how much of each input one unit takes. Raw deposits are on the left and the finished item is on the right.</p>
+    </div>
+    <div class="px">
+      <aside class="px-side brk">
+        <label for="px-q" class="px-lab">Find an item</label>
+        <input id="px-q" type="search" placeholder="Steel plate, motor, MOX…" autocomplete="off">
+        <div id="px-list" class="px-list"></div>
+      </aside>
+      <div class="px-main">
+        <div id="px-head" class="px-head"></div>
+        <div class="scroll px-tree-wrap brk"><div id="px-tree" class="px-tree"></div></div>
+        <div id="px-more" class="px-more"></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:24px">Built from the recipe files in the current mod. Amounts show what one unit needs, following the best route (crush, then smelt). Slag and gravel come out of many machines as by-products.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="belter">Remember the Cant. · Oye, beltalowda.</span>
+    <span>Fan-made and Expanse-inspired. Not affiliated with Keen Software House, or with The Expanse, its authors, Alcon Entertainment or Amazon. SE1 mods that inspired this collection belong to their original authors and are credited on each mod page.</span>
+  </div>
+</footer>
+
+<script>
+{
+  const mods=[
+    {n:"Real Ores & Better Stone",insp:[{n:"Real Minerals by michi84o",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=3627091663"},{n:"Better Stone by DranKof",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=406244471"}],id:"real-ores",c:"Resources",s:"done",d:"Real minerals instead of generic ore, and stone that's worth keeping. Crush rock for concentrate and gravel, and turn the waste into concrete and roads.",
+     more:["<b>13 real minerals</b> replace generic ore, each carrying one or two metals","<b>Two routes</b>: crush first for concentrate that smelts at 95%, or smelt raw ore straight away for much less metal","<b>By-products everywhere</b>: gravel from the crusher, slag from the smelter, both used by Better Stone","<b>New ingots</b>: chromium, cobalt, copper, gold, lead, lithium, magnesium, nickel, platinum, silicon, silver and titanium","<b>New deposits</b>: coal, sulfur, tar sands, soil, moon rock and lunar regolith","<b>Uranium</b> comes out as yellowcake, ready for the enrichment chain","<b>Drilled stone is an item you keep</b>, not waste to dump","<b>Ore Crusher</b> breaks stone into gravel, with a little iron, silicon and nickel concentrate in every load","<b>Cement Mixer</b> turns gravel and smelter slag into cement, concrete mix and road mix","<b>Concrete, road and asphalt blocks</b>: cheap early-game building that uses up your waste","<b>Soil and tar sands</b> sift down to gravel too, with saltpeter and bitumen on the side","<b>Mining Charge</b>: a gunpowder blasting charge that blows a crater in rock"],
+     tables:[
+      {t:"Minerals and what they give",tab:"Minerals",h:["Mineral","Metals","Crushed (concentrate)","Smelted raw (ingots)"],rows:[
+        ["Hematite","Iron","60% iron","36% iron"],
+        ["Chalcopyrite","Copper, iron","35% copper, 30% iron","21% copper, 18% iron"],
+        ["Taenite","Nickel, iron","35% nickel, 45% iron","21% nickel, 27% iron"],
+        ["Cobaltite","Cobalt, nickel","30% cobalt, 10% nickel","18% cobalt, 6% nickel"],
+        ["Galena","Lead, silver","80% lead, 2% silver","50% lead"],
+        ["Acanthite","Silver","70% silver","45% silver"],
+        ["Auriferous quartz","Gold, silicon","15% gold, 5% silicon","6% gold"],
+        ["Sperrylite","Platinum, nickel","25% platinum, 10% nickel","12% platinum, 4% nickel"],
+        ["Quartz","Silicon, lithium","45% silicon, 2% lithium","27% silicon"],
+        ["Magnesite","Magnesium","30% magnesium","15% magnesium"],
+        ["Chromite","Chromium, iron","35% chromium, 20% iron","15% chromium, 12% iron"],
+        ["Ilmenite","Titanium, iron","30% titanium, 30% iron","8% titanium, 20% iron"],
+        ["Uraninite","Uranium, lead","20% uranium, 5% lead","8% yellowcake, 2% lead"]]},
+      {t:"Other deposits",tab:"Deposits",h:["Deposit","Used for"],rows:[
+        ["Coal","Coked into carbon, pressed into plastic, or liquefied into fuel oil"],
+        ["Sulfur","Gunpowder, with saltpeter and carbon"],
+        ["Tar sands","Crushed for bitumen: asphalt and fuel oil"],
+        ["Soil","Leached for saltpeter"],
+        ["Moon rock, lunar regolith","Gravel, titanium and helium-3"]]},
+      
+      {t:"Stone and rock",h:["Material","Crushed into","Notes"],rows:[
+        ["Stone","90% gravel, 5% iron concentrate, 3% silicon concentrate, 2% nickel concentrate","Every drilled block of rock"],
+        ["Soil","90% gravel, 10% saltpeter","Leached in the crusher. Saltpeter goes into gunpowder"],
+        ["Tar sands","85% gravel, 15% bitumen","Bitumen makes asphalt mix and fuel oil"],
+        ["Moon rock","91% gravel, 4% iron, 3% titanium and 2% silicon concentrate, a trace of helium-3","Found on moons"],
+        ["Lunar regolith","90% gravel, 5% helium-3, 5% titanium concentrate","Moon dust"]]},
+      {t:"What gravel and slag become",tab:"Gravel and slag",h:["Product","Recipe","Machine"],rows:[
+        ["Cement","1 gravel + 1 slag → 2 cement","Cement Mixer"],
+        ["Concrete mix","1 cement + 2 gravel → 1 concrete mix","Cement Mixer"],
+        ["Road mix","1 cement + 2 slag + 2 gravel → 1 road mix","Cement Mixer"],
+        ["Asphalt mix","2 bitumen + 3 gravel → 1 asphalt mix","Cement Mixer"]]},
+      {t:"Blocks",h:["Family","Shapes","Made from"],rows:[
+        ["Concrete","Block, slope, corner, inverted corner, half block","Concrete mix"],
+        ["Road","Road block, road slope","Road mix"],
+        ["Asphalt road","Road block, road slope","Asphalt mix"]]}],
+     note:""},
+    {n:"Industrial Overhaul",insp:[{n:"SE1 Workshop mod 2344068716",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=2344068716"}],c:"Industry",s:"wip",d:"Deeper production chains and new industrial blocks. A living mod that keeps growing.",more:["<b>Production first</b>: deeper chains from raw ore to finished parts","<b>Built on Real Ores & Better Stone</b>, so ore, gravel and slag all feed the chains","<b>Flow-through machines</b> that take items in one side and send them out the other","The backbone of the collection, and it will keep growing after release"],
+     lines:[
+      {t:"Metals",p:"Crush first, then smelt: about 57% iron from hematite instead of 36%.",s:[{i:"Raw mineral",k:"raw",x:"hematite, galena, quartz…"},{m:"Ore Crusher"},{i:"Concentrate",x:"+ gravel"},{m:"Smelter"},{i:"Ingot",x:"95%, + slag"},{m:"Plate Press · Rod Maker"},{i:"Plates and rods"},{m:"Assembler"},{i:"Components",k:"out",x:"steel plate, glass…"}]},
+      {t:"Motors",p:"Copper becomes wire, wire becomes stators, stators and nickel become motors.",s:[{i:"Copper ingot",k:"raw"},{m:"Wire Drawer"},{i:"Wire"},{m:"Motor Winder"},{i:"Stator"},{m:"Motor Winder"},{i:"Motor",k:"out",x:"+ 10 nickel"}]},
+      {t:"Concrete and roads",p:"The waste from the metal line goes into building blocks.",s:[{i:"Stone",k:"raw"},{m:"Ore Crusher"},{i:"Gravel",x:"+ slag from the smelter"},{m:"Cement Mixer"},{i:"Cement"},{m:"Cement Mixer"},{i:"Concrete mix",x:"or road mix"},{m:"Welder"},{i:"Concrete and road blocks",k:"out"}]},
+      {t:"Nuclear",p:"Uranium ore all the way to MOX fuel, with depleted uranium for armour and ammo on the side.",s:[{i:"Uraninite",k:"raw"},{m:"Grinding Mill"},{i:"Yellowcake"},{m:"Enrichment Centrifuge"},{i:"Depleted uranium",x:"+ reactor fuel"},{m:"Breeder Reactor"},{i:"Plutonium"},{m:"Refinery"},{i:"MOX fuel",x:"+ DU"},{m:"MOX Reactor"},{i:"Power",k:"out"}]},
+      {t:"Oil and diesel",p:"Tar sands or coal become fuel for engines and generators.",s:[{i:"Tar sands",k:"raw",x:"or coal"},{m:"Ore Crusher"},{i:"Bitumen"},{m:"Oil Refinery"},{i:"Fuel oil",x:"burns in the Combustion Generator"},{m:"Chemical Plant"},{i:"Diesel"},{m:"Diesel Engine"},{i:"Power",k:"out"}]},
+      {t:"Gunpowder",p:"Three deposits make the powder for ammo and mining charges.",s:[{i:"Soil",k:"raw"},{m:"Ore Crusher"},{i:"Saltpeter",x:"+ sulfur + carbon from coal"},{m:"Cement Mixer"},{i:"Gunpowder"},{m:"Gearforge · Assembler"},{i:"Ammo and mining charges",k:"out"}]}],
+     stats:[["12","new machines"],["4","power blocks"],["10","armour blocks"],["113","recipes"],["71","new items"],["23","components reworked"]],
+     tables:[
+      {t:"Machines and what they do",tab:"Machines",h:["Machine","What it does","Recipes"],rows:[
+        ["Ore Crusher","Crushes raw minerals into concentrate and gravel, sifts soil and tar sands","18"],
+        ["Smelter (reworked)","Smelts concentrate at 95%, or raw ore for much less, with slag left over","36"],
+        ["Cement Mixer","Mixes gravel and slag into cement, concrete, road and asphalt mix, plus gunpowder","5"],
+        ["Grinding Mill","Grinds uranium ore into yellowcake and magnesium into powder","3"],
+        ["Enrichment Centrifuge","Enriches yellowcake into reactor fuel and leaves depleted uranium","3"],
+        ["Breeder Reactor","Breeds depleted uranium into plutonium. Uses a lot of power","1"],
+        ["Oil Refinery","Refines bitumen and coal into fuel oil, and coal into plastic","3"],
+        ["Chemical Plant","Refines fuel oil into diesel on the conveyor network","conveyor"],
+        ["Plate Press","Rolls and presses ingots into plates and sheets","3"],
+        ["Wire Drawer","Draws ingots into wire and fine thread","2"],
+        ["Rod Maker","Extrudes ingots into rods, bars and electrodes","4"],
+        ["Motor Winder","Winds wire into stators and assembles electric motors","2"],
+        ["Magnetiser","Sinters cobalt alloy into magnet blanks and pulse-magnetises them","1"]]},
+      {t:"Power and fuel",tab:"Power",h:["Block","What it does"],rows:[
+        ["Combustion Generator","Burns fuel oil for power, about half a small reactor's output"],
+        ["Diesel Engine","Burns diesel from the conveyor network for power"],
+        ["Hydrogen Engine","Burns hydrogen from the conveyor network for power"],
+        ["MOX Reactor (large and small)","Burns MOX fuel: twice the energy per rod of enriched uranium"],
+        ["Diesel Tank (3 sizes)","Stores diesel for diesel engines"]]},
+      {t:"Components, now made from real metals",tab:"Components",h:["Component","Made from"],rows:[
+        ["Steel Plate","20 iron"],["Stainless Steel","14 iron, 4 chromium, 2 nickel"],["Construction Component","3 iron"],["Steel Tube","3 iron"],
+        ["Metal Grid","9 cobalt"],["Permanent Magnet","6 cobalt"],["Stator (new)","made in the Motor Winder"],["Motor","10 nickel and a stator"],
+        ["Wire","12 copper"],["Gold Thread","3 gold"],["Superconductor","60 gold"],["Silver Rod","15 silver"],["Platinum Electrode","3 platinum"],
+        ["Titanium Sheet","18 titanium"],["Chrome Coating","9 chromium"],["Glass","12 silicon"],["Electronic Parts","3 silicon"],
+        ["Power Cell","6 nickel, 6 silicon, 3 iron, 1 lithium"],["Turbine Blades","6 nickel"],["Lead Bar","30 lead"],["Radiation Shielding","90 lead"],
+        ["Magnesium Bar","15 magnesium"],["Magnesium Powder","9 magnesium"],["Enriched Uranium","60 yellowcake"],["Depleted Uranium Plate (new)","20 depleted uranium, 5 iron"]]},
+      {t:"Armour",h:["Family","Shapes","Notes"],rows:[
+        ["Titanium armour","Block, slope, corner, inverted corner, half block","Light and very strong, plated with titanium sheet"],
+        ["Depleted uranium armour","Block, slope, corner, inverted corner, half block","Steel-clad DU: the heaviest and toughest armour"]]}],
+     note:"Counts and recipes are from the current mod files and may change in balancing. The fusion and Epstein Drive chain is left off this page for now."},
+    {n:"Epstein Drive",c:"Propulsion",s:"wip",d:"Fusion torch drives for long burns. Functional, models in production."},
+    {n:"Scrap & Salvage",c:"Resources",s:"plan",d:"Wrecks and broken blocks become a resource worth hauling."},
+    {n:"Expanse Weapons Pack",c:"Combat",s:"wip",d:"PDCs, railguns and torpedoes in the Expanse style. Started with the ammo.",
+     more:["<b>Depleted uranium rounds</b> for the gatling cannon and turret, the interior turret and the rifle","<b>Nuclear Rocket</b>: a plutonium warhead with a 6 m blast radius","<b>Gunpowder ammo</b>: vanilla rounds now need lead, copper and gunpowder made from saltpeter, sulfur and carbon","<b>Uses the whole chain</b>: DU comes from enrichment, plutonium from the Breeder Reactor","<b>Gearforge</b> makes the new ammo, and existing launchers and turrets accept it","PDCs, railguns and torpedoes come next"],
+     tables:[
+      {t:"New ammo",h:["Ammo","Fits","Per load","Range","Made from"],rows:[
+        ["DU Gatling Ammo","Gatling cannon and gatling turret","300 rounds","800 m","3 depleted uranium, 2 copper, 2 gunpowder, casings"],
+        ["DU Interior Ammo","Interior turret","150 rounds","300 m","2 depleted uranium, 1 copper, 1 gunpowder, casings"],
+        ["DU Rifle Magazine","Rifle","30 rounds","60 m","2 depleted uranium, 1 copper, 1 gunpowder, casing"],
+        ["Nuclear Rocket","Rocket launchers and rocket turrets","1 rocket","800 m, 6 m blast","5 plutonium and rocket parts"]]},
+      {t:"Reworked standard ammo",tab:"Standard ammo",h:["Ammo","Made from"],rows:[
+        ["Gatling Ammo","2 lead, 2 copper, 2 gunpowder, casings"],["Interior Ammo","1 lead, 1 copper, 1 gunpowder, casings"],
+        ["Rifle Magazine","1 lead, 1 copper, 1 gunpowder, casing"],["Pistol Magazine","1 lead, 1 gunpowder, casing"],
+        ["Rocket","5 lead, 2 gunpowder and rocket parts"],["Gunpowder","15 saltpeter, 3 carbon, 2 sulfur make 20"]]}],
+     note:"Ammo stats are from the current mod files and may change in balancing."},
+    {n:"Aerodynamics",nobar:true,watch:[{n:"FishFlight by DragonSlayer404",u:"https://github.com/DragonSlayer404/FishFlight"}],c:"Physics",s:"plan",d:"Atmospheric flight that respects lift and drag. We may use a community mod such as FishFlight instead."},
+    {n:"Real Orbits",insp:[{n:"Real Orbits by Echthros",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=2609118808"}],c:"Physics",s:"plan",d:"Orbital mechanics for moons and stations."},
+    {n:"Sol System",c:"Physics",s:"plan",d:"Our solar system, from Mercury to the Belt and beyond."},
+    {n:"Hover Engine",c:"Propulsion",s:"plan",d:"Ground-effect hover drives for surface vehicles."},
+    {n:"Airlocks",c:"Building",s:"plan",d:"Working airlock blocks and cycling logic."},
+    {n:"Decorations",c:"Building",s:"plan",d:"Interior and exterior detail to make ships feel lived in."},
+    {n:"Inventory Manager",c:"Scripts",s:"wip",pct:23,pn:"Quota system done in the touchscreen script",d:"Automatic sorting, quotas and autocrafting.",status:"Partly done: the quota system already works in the touchscreen script. Sorting and autocrafting come next."},
+    {n:"One-Way Conveyor",c:"Logistics",s:"done",d:"A conveyor block that lets items through in one direction only: in at the back, out at the front.",
+     more:["<b>One direction only</b>: items enter at the back and leave at the front, never the other way","<b>Builds flow-through lines</b>: feed a machine from one side and take its output from the other","<b>Stops backflow</b> so a full machine can't push stock back into your main network","<b>Two versions</b> in the build menu"]},
+    {n:"Vending Machine",pct:95,pn:"Refining",c:"Building",s:"done",d:"A working vending machine for NPC stations and player grids. Sell any item for credits, to NPCs or other players.",
+     more:["<b>Sells any item</b> for credits, in NPC stations or on player grids","<b>Player to player trade</b>: put one on your station and sell to other players","<b>Owner controls</b>: set prices, refill stock and withdraw the credits","<b>Link a cargo container</b> to expand its storage","<b>Buttons build themselves</b> from whatever is in the machine or its linked container","<b>Eros Automat</b> look, inspired by the vending machines in the <a href=\"https://youtu.be/7BOd5ILkX68\">Eros hotel scene</a>. One model variant for now, more planned"],
+     status:"Complete. More model variants are planned.",video:"https://youtu.be/7BOd5ILkX68"},
+    {n:"Recipe Merger",c:"Industry",s:"wip",pn:"Being built now",d:"One row per product in the smelter instead of a separate recipe for every ore, concentrate and mineral. It picks the best source you have in stock.",
+     more:["<b>One row per product</b>, such as <i>IRON INGOT \u00b7 4 sources</i>, grouped automatically by main output","<b>Up to 4 sources per ingot</b>: generic ore (60% yield), concentrate (95%), the named mineral, and Taenite for iron","<b>AUTO source</b> by default: uses the best-yield source that has stock (concentrate, then ore, then mineral)","<b>Source chips</b> let you lock a row to one source","<b>Never stalls</b>: in assign mode a machine that runs dry switches to another source with stock","<b>Byproducts shown</b>: two-metal recipes are tagged, such as <i>+ Nickel</i>","<b>Multiplayer ready</b>: runs on the server, uses the game's own saved queue, and stores the AUTO or locked choice on the machine itself, so every player sees the same thing","<b>Light on performance</b>: grouping is worked out once per machine type and cached","Built into the Touchscreen LCDs plugin, because SE2 recipes have fixed inputs and can't be merged in mod files alone"],
+     status:"In progress. Plan approved and being built."},
+    {n:"Touchscreen LCDs & Smart Widgets",pct:100,pn:"Looking for widget ideas",insp:[{n:"MMaster's Automatic LCDs 2 by MMaster",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=407158161"}],id:"touchscreens",c:"Scripts",s:"done",demo:true,d:"Hand-operated touchscreens, smart widgets and a multiscreen manager. Performance tuned and ready for the multiplayer port.",status:"Built and performance tuned. The multiplayer port is ready to go as soon as SE2 ships multiplayer.",more:["<b>Look and touch</b>: work any LCD by hand with the in-game pointer, scroll and type with a real keyboard","<b>Smart widgets</b> in tiles, with the same layout and navigation on every screen","<b>Multiscreen manager</b>: set up every screen on a seat or bridge from one main screen","<b>Data scopes</b>: this grid, sub grids, docked ships or everything","<b>Quotas and filters</b> so cargo and production widgets show what you care about","<b>Faction styles</b>: Belter, Standard and Eros themes, with more easy to add","<b>Fast</b>: redraws only what changed, tuned for 100+ screens on one server"],apps:["Power switch","Door control","Battery mode","Tank mode","Connector","Power overview","Batteries","Gas tanks","Gas production","Cargo fill","Cargo mass","Item finder","Reserves","Shortages","Production queue","Block monitor","Alerts","Lights","Flight status","Thrust ratios","Docked ships","Clock","Notices"]},
+    {n:"Docked Ship Info",c:"Scripts",s:"done",pct:100,pn:"Looking for widget ideas",d:"See the state of every ship docked to your station. Built into the touchscreen widgets as the Docked Ships app.",status:"Complete as part of Touchscreen LCDs & Smart Widgets. Open the Docked Ships app on any screen."}
+  ];
+  const label={done:"Complete",wip:"In progress",plan:"Planned"};
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const slug=m=>m.id||m.n.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const code=m=>{const i=mods.indexOf(m)+1;return "X-"+(i<10?"0":"")+i;};
+  const cats=["All",...new Set(mods.map(m=>m.c))];
+  let cat="All";
+  const fEl=document.getElementById("filters"),lanes=document.getElementById("lanes");
+  const drawFilters=()=>{fEl.innerHTML=cats.map(c=>'<button class="chip" type="button" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+'</button>').join("");};
+  const pctOf=m=>m.nobar?null:m.pct!=null?m.pct:m.s==="done"?100:m.s==="plan"?0:null;
+  const bar=m=>{const p=pctOf(m);return '<div class="prog">'+(p!=null?'<div class="pbar" role="img" aria-label="'+p+'% complete"><i style="width:'+p+'%"></i></div><span class="pct">'+p+'%</span>':'')+(m.pn?'<span class="pnote">'+esc(m.pn)+'</span>':'')+(m.watch?'<span class="pnote">Watching: '+m.watch.map(x=>esc(x.n)).join(", ")+'</span>':'')+'</div>';};
+  const render=()=>{
+    lanes.innerHTML=["done","wip","plan"].map(st=>{
+      const ms=mods.filter(m=>m.s===st&&(cat==="All"||m.c===cat));
+      return '<div class="lane"><div class="lane-h"><span class="state '+st+'">'+label[st]+'</span><b>'+ms.length+'</b></div>'+
+        (ms.length?ms.map(m=>'<a class="card brk '+st+'" href="#mod-'+slug(m)+'"><div class="top"><span class="cat">'+esc(m.c)+'</span><span class="code">'+code(m)+'</span></div><h3>'+esc(m.n)+'</h3><p>'+esc(m.d)+'</p>'+bar(m)+'<span class="go">Open page →</span></a>').join(""):'<div class="none">Nothing here yet.</div>')+'</div>';
+    }).join("");
+  };
+  fEl.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;drawFilters();render();});
+  drawFilters();render();
+
+
+  // production explorer
+  const REC=[["AcanthiteCrush","Ore Crusher",[[1,"Acanthite"]],[[0.7,"Silver Concentrate"],[0.3,"Gravel"]]],["AcanthiteSmeltDirect","Smelter",[[1,"Acanthite"]],[[0.45,"Silver Ingot"],[0.55,"Slag"]]],["ActivatedCarbon","Smelter",[[2,"Carbon"]],[[1,"Activated Carbon"]]],["AirFilter","Refinery",[[2,"Activated Carbon"],[1,"Plastic"]],[[1,"Air Filter"]]],["AsphaltMix","Cement Mixer",[[2,"Bitumen"],[3,"Gravel"]],[[1,"Asphalt Mix"]]],["AuriferousQuartzCrush","Ore Crusher",[[1,"Auriferous Quartz"]],[[0.15,"Gold Concentrate"],[0.05,"Silicon Concentrate"],[0.8,"Gravel"]]],["AuriferousQuartzSmeltDirect","Smelter",[[1,"Auriferous Quartz"]],[[0.06,"Gold Ingot"],[0.94,"Slag"]]],["Cement","Cement Mixer",[[1,"Gravel"],[1,"Slag"]],[[2,"Cement"]]],["ChalcopyriteCrush","Ore Crusher",[[1,"Chalcopyrite"]],[[0.35,"Copper Concentrate"],[0.3,"Iron Concentrate"],[0.35,"Gravel"]]],["ChalcopyriteSmeltDirect","Smelter",[[1,"Chalcopyrite"]],[[0.21,"Copper Ingot"],[0.18,"Iron Ingot"],[0.61,"Slag"]]],["ChromiteCrush","Ore Crusher",[[1,"Chromite"]],[[0.35,"Chromium Concentrate"],[0.2,"Iron Concentrate"],[0.45,"Gravel"]]],["ChromiteSmeltDirect","Smelter",[[1,"Chromite"]],[[0.15,"Chromium Ingot"],[0.12,"Iron Ingot"],[0.73,"Slag"]]],["ChromiumConcentrateSmelt","Smelter",[[1,"Chromium Concentrate"]],[[0.95,"Chromium Ingot"],[0.05,"Slag"]]],["CoalCoke","Smelter",[[1,"Coal"]],[[0.7,"Carbon"]]],["CoalLiquefaction","Oil Refinery",[[3,"Coal"]],[[1,"Fuel Oil"],[0.5,"Slag"]]],["CobaltConcentrateSmelt","Smelter",[[1,"Cobalt Concentrate"]],[[0.95,"Cobalt Ingot"],[0.05,"Slag"]]],["CobaltiteCrush","Ore Crusher",[[1,"Cobaltite"]],[[0.3,"Cobalt Concentrate"],[0.1,"Nickel Concentrate"],[0.6,"Gravel"]]],["CobaltiteSmeltDirect","Smelter",[[1,"Cobaltite"]],[[0.18,"Cobalt Ingot"],[0.06,"Nickel Ingot"],[0.76,"Slag"]]],["CobaltOreSmelt","Smelter",[[1,"Cobalt Ore"]],[[0.6,"Cobalt Ingot"],[0.4,"Slag"]]],["ConcreteMix","Cement Mixer",[[1,"Cement"],[2,"Gravel"]],[[1,"Concrete Mix"]]],["CopperConcentrateSmelt","Smelter",[[1,"Copper Concentrate"]],[[0.95,"Copper Ingot"],[0.05,"Slag"]]],["CopperOreSmelt","Smelter",[[1,"Copper Ore"]],[[0.6,"Copper Ingot"],[0.4,"Slag"]]],["DepletedUraniumPlate","Refinery",[[20,"Depleted Uranium"],[5,"Iron Ingot"]],[[1,"Depleted Uranium Plate"]]],["DUGatlingAmmo","Gearforge",[[3,"Depleted Uranium"],[4,"Steel Plate"],[2,"Copper Ingot"],[2,"Gunpowder"]],[[1,"DU Gatling Ammo"]]],["DUInterior","Gearforge",[[2,"Depleted Uranium"],[2,"Steel Plate"],[1,"Copper Ingot"],[1,"Gunpowder"]],[[1,"DU Interior Ammo"]]],["DURifle","Gearforge",[[2,"Depleted Uranium"],[1,"Steel Plate"],[1,"Copper Ingot"],[1,"Gunpowder"]],[[1,"DU Rifle Magazine"]]],["Enrichment","Enrichment Centrifuge",[[10,"Yellowcake"]],[[1,"Enriched Uranium"],[9,"Depleted Uranium"]]],["FuelOil","Oil Refinery",[[2,"Bitumen"]],[[1,"Fuel Oil"]]],["GalenaCrush","Ore Crusher",[[1,"Galena"]],[[0.8,"Lead Concentrate"],[0.02,"Silver Concentrate"],[0.18,"Gravel"]]],["GalenaSmeltDirect","Smelter",[[1,"Galena"]],[[0.5,"Lead Ingot"],[0.5,"Slag"]]],["GoldConcentrateSmelt","Smelter",[[1,"Gold Concentrate"]],[[0.95,"Gold Ingot"],[0.05,"Slag"]]],["GoldOreSmelt","Smelter",[[1,"Gold Ore"]],[[0.6,"Gold Ingot"],[0.4,"Slag"]]],["Gunpowder","Cement Mixer",[[15,"Saltpeter"],[3,"Carbon"],[2,"Sulfur"]],[[20,"Gunpowder"]]],["HematiteCrush","Ore Crusher",[[1,"Hematite"]],[[0.6,"Iron Concentrate"],[0.4,"Gravel"]]],["HematiteSmeltDirect","Smelter",[[1,"Hematite"]],[[0.36,"Iron Ingot"],[0.64,"Slag"]]],["IlmeniteCrush","Ore Crusher",[[1,"Ilmenite"]],[[0.3,"Titanium Concentrate"],[0.3,"Iron Concentrate"],[0.4,"Gravel"]]],["IlmeniteSmeltDirect","Smelter",[[1,"Ilmenite"]],[[0.08,"Titanium Ingot"],[0.2,"Iron Ingot"],[0.72,"Slag"]]],["IronConcentrateSmelt","Smelter",[[1,"Iron Concentrate"]],[[0.95,"Iron Ingot"],[0.05,"Slag"]]],["IronOreSmelt","Smelter",[[1,"Iron Ore"]],[[0.6,"Iron Ingot"],[0.4,"Slag"]]],["LeadConcentrateSmelt","Smelter",[[1,"Lead Concentrate"]],[[0.95,"Lead Ingot"],[0.05,"Slag"]]],["LeadOreSmelt","Smelter",[[1,"Lead Ore"]],[[0.6,"Lead Ingot"],[0.4,"Slag"]]],["LithiumConcentrateSmelt","Smelter",[[1,"Lithium Concentrate"]],[[0.95,"Lithium Ingot"],[0.05,"Slag"]]],["LunarRegolithCrush","Ore Crusher",[[1,"Lunar Regolith"]],[[0.05,"Helium-3"],[0.05,"Titanium Concentrate"],[0.9,"Gravel"]]],["MagnesiteCrush","Ore Crusher",[[1,"Magnesite"]],[[0.3,"Magnesium Concentrate"],[0.7,"Gravel"]]],["MagnesiteSmeltDirect","Smelter",[[1,"Magnesite"]],[[0.15,"Magnesium Ingot"],[0.85,"Slag"]]],["MagnesiumConcentrateSmelt","Smelter",[[1,"Magnesium Concentrate"]],[[0.95,"Magnesium Ingot"],[0.05,"Slag"]]],["MagnesiumOreSmelt","Smelter",[[1,"Magnesium Ore"]],[[0.6,"Magnesium Ingot"],[0.4,"Slag"]]],["MoonRockCrush","Ore Crusher",[[1,"Moon Rock"]],[[0.908,"Gravel"],[0.04,"Iron Concentrate"],[0.03,"Titanium Concentrate"],[0.02,"Silicon Concentrate"],[0.002,"Helium-3"]]],["MOXFuel","Refinery",[[3,"Plutonium"],[20,"Depleted Uranium"]],[[1,"MOX Fuel"]]],["NickelConcentrateSmelt","Smelter",[[1,"Nickel Concentrate"]],[[0.95,"Nickel Ingot"],[0.05,"Slag"]]],["NickelOreSmelt","Smelter",[[1,"Nickel Ore"]],[[0.6,"Nickel Ingot"],[0.4,"Slag"]]],["NuclearRocket","Gearforge",[[2,"Steel Plate"],[2,"Magnesium Powder"],[5,"Plutonium"],[2,"Metal Grid"]],[[1,"Nuclear Rocket"]]],["Plastic","Oil Refinery",[[2,"Coal"]],[[1,"Plastic"]]],["PlatinumConcentrateSmelt","Smelter",[[1,"Platinum Concentrate"]],[[0.95,"Platinum Ingot"],[0.05,"Slag"]]],["PlutoniumBreeding","Breeder Reactor",[[10,"Depleted Uranium"],[1,"Enriched Uranium"]],[[2,"Plutonium"]]],["QuartzCrush","Ore Crusher",[[1,"Quartz"]],[[0.45,"Silicon Concentrate"],[0.02,"Lithium Concentrate"],[0.53,"Gravel"]]],["QuartzSmeltDirect","Smelter",[[1,"Quartz"]],[[0.27,"Silicon Ingot"],[0.73,"Slag"]]],["RoadMix","Cement Mixer",[[1,"Cement"],[2,"Slag"],[2,"Gravel"]],[[1,"Road Mix"]]],["SiliconConcentrateSmelt","Smelter",[[1,"Silicon Concentrate"]],[[0.95,"Silicon Ingot"],[0.05,"Slag"]]],["SiliconOreSmelt","Smelter",[[1,"Silicon Ore"]],[[0.6,"Silicon Ingot"],[0.4,"Slag"]]],["SilverConcentrateSmelt","Smelter",[[1,"Silver Concentrate"]],[[0.95,"Silver Ingot"],[0.05,"Slag"]]],["SilverOreSmelt","Smelter",[[1,"Silver Ore"]],[[0.6,"Silver Ingot"],[0.4,"Slag"]]],["SoilLeach","Ore Crusher",[[1,"Soil"]],[[0.1,"Saltpeter"],[0.9,"Gravel"]]],["SperryliteCrush","Ore Crusher",[[1,"Sperrylite"]],[[0.25,"Platinum Concentrate"],[0.1,"Nickel Concentrate"],[0.65,"Gravel"]]],["SperryliteSmeltDirect","Smelter",[[1,"Sperrylite"]],[[0.12,"Platinum Ingot"],[0.04,"Nickel Ingot"],[0.84,"Slag"]]],["Stator","Motor Winder",[[2,"Wire"],[1,"Steel Plate"]],[[1,"Stator"]]],["StoneCrush","Ore Crusher",[[1,"Stone"]],[[0.9,"Gravel"],[0.05,"Iron Concentrate"],[0.03,"Silicon Concentrate"],[0.02,"Nickel Concentrate"]]],["TaeniteCrush","Ore Crusher",[[1,"Taenite"]],[[0.45,"Iron Concentrate"],[0.35,"Nickel Concentrate"],[0.2,"Gravel"]]],["TaeniteSmeltDirect","Smelter",[[1,"Taenite"]],[[0.27,"Iron Ingot"],[0.21,"Nickel Ingot"],[0.52,"Slag"]]],["TarSandsCrush","Ore Crusher",[[1,"Tar Sands"]],[[0.15,"Bitumen"],[0.85,"Gravel"]]],["TitaniumConcentrateSmelt","Smelter",[[1,"Titanium Concentrate"]],[[0.95,"Titanium Ingot"],[0.05,"Slag"]]],["UraniniteCrush","Ore Crusher",[[1,"Uraninite"]],[[0.2,"Uranium Concentrate"],[0.05,"Lead Concentrate"],[0.75,"Gravel"]]],["UraniniteSmeltDirect","Grinding Mill",[[1,"Uraninite"]],[[0.08,"Yellowcake"],[0.02,"Lead Ingot"],[0.9,"Slag"]]],["UraniumConcentrateSmelt","Grinding Mill",[[1,"Uranium Concentrate"]],[[0.95,"Yellowcake"],[0.05,"Slag"]]],["AreaWelderMk1","Assembler",[[1,"Iron Ingot"],[2,"Gold Thread"],[1,"Platinum Electrode"]],[[1,"Area Welder Mk1"]]],["ChromeCoating","Smelter",[[9,"Chromium Ingot"]],[[1,"Chrome Coating"]]],["ConstructionComponent","Smelter",[[3,"Iron Ingot"]],[[1,"Construction Component"]]],["DrillMk1","Assembler",[[5,"Iron Ingot"],[5,"Nickel Ingot"],[2,"Silicon Ingot"]],[[1,"Drill Mk1"]]],["ElectronicParts","Smelter",[[3,"Silicon Ingot"]],[[1,"Electronic Parts"]]],["EnrichedUranium","Enrichment Centrifuge",[[60,"Yellowcake"]],[[1,"Enriched Uranium"]]],["GatlingAmmo","Assembler",[[2,"Lead Ingot"],[4,"Steel Plate"],[2,"Copper Ingot"],[2,"Gunpowder"]],[[1,"Gatling Ammo"]]],["Glass","Smelter",[[12,"Silicon Ingot"]],[[1,"Glass"]]],["GoldThread","Wire Drawer",[[3,"Gold Ingot"]],[[1,"Gold Thread"]]],["GrinderMk1","Assembler",[[1,"Iron Ingot"],[1,"Nickel Ingot"],[1,"Silicon Ingot"]],[[1,"Grinder Mk1"]]],["InteriorAmmo","Assembler",[[1,"Lead Ingot"],[2,"Steel Plate"],[1,"Copper Ingot"],[1,"Gunpowder"]],[[1,"Interior Ammo"]]],["JetpackFuel","Assembler",[[1,"Ice"],[1,"Iron Ingot"],[1,"Cobalt Ingot"]],[[1,"Jetpack Fuel"]]],["LeadBar","Rod Maker",[[30,"Lead Ingot"]],[[1,"Lead Bar"]]],["MagnesiumBar","Rod Maker",[[15,"Magnesium Ingot"]],[[1,"Magnesium Bar"]]],["MagnesiumPowder","Grinding Mill",[[9,"Magnesium Ingot"]],[[1,"Magnesium Powder"]]],["MedKit","Assembler",[[1,"Silicon Ingot"],[1,"Copper Ingot"],[1,"Cobalt Ingot"]],[[1,"Med Kit"]]],["MetalGrid","Smelter",[[9,"Cobalt Ingot"]],[[1,"Metal Grid"]]],["Motor","Motor Winder",[[10,"Nickel Ingot"],[1,"Stator"],[1,"Permanent Magnet"]],[[1,"Motor"]]],["OxygenRecharge","Assembler",[[3,"Ice"],[1,"Iron Ingot"],[1,"Copper Ingot"]],[[1,"Oxygen Recharge"]]],["PermanentMagnet","Magnetiser",[[6,"Cobalt Ingot"]],[[1,"Permanent Magnet"]]],["PistolMagazine","Assembler",[[1,"Lead Ingot"],[1,"Steel Plate"],[1,"Gunpowder"]],[[1,"Pistol Magazine"]]],["PlatinumElectrode","Rod Maker",[[3,"Platinum Ingot"]],[[1,"Platinum Electrode"]]],["PowerCell","Assembler",[[6,"Nickel Ingot"],[6,"Silicon Ingot"],[3,"Iron Ingot"],[1,"Lithium Ingot"]],[[1,"Power Cell"]]],["RadiationShielding","Refinery",[[90,"Lead Ingot"]],[[1,"Radiation Shielding"]]],["RifleMagazine","Assembler",[[1,"Lead Ingot"],[1,"Steel Plate"],[1,"Copper Ingot"],[1,"Gunpowder"]],[[1,"Rifle Magazine"]]],["RocketAmmo","Assembler",[[1,"Steel Plate"],[2,"Gunpowder"],[5,"Lead Ingot"],[1,"Metal Grid"]],[[1,"Rocket Ammo"]]],["SilverRod","Rod Maker",[[15,"Silver Ingot"]],[[1,"Silver Rod"]]],["StainlessSteel","Refinery",[[14,"Iron Ingot"],[4,"Chromium Ingot"],[2,"Nickel Ingot"]],[[1,"Stainless Steel"]]],["SteelPlate","Plate Press",[[20,"Iron Ingot"]],[[1,"Steel Plate"]]],["SteelTube","Smelter",[[3,"Iron Ingot"]],[[1,"Steel Tube"]]],["SuitBattery","Assembler",[[1,"Nickel Ingot"],[1,"Silicon Ingot"],[1,"Copper Ingot"]],[[1,"Suit Battery"]]],["Superconductor","Refinery",[[60,"Gold Ingot"]],[[1,"Superconductor"]]],["TitaniumSheet","Plate Press",[[18,"Titanium Ingot"]],[[1,"Titanium Sheet"]]],["TurbineBlades","Smelter",[[6,"Nickel Ingot"]],[[1,"Turbine Blades"]]],["WelderMk1","Assembler",[[1,"Iron Ingot"],[1,"Nickel Ingot"],[1,"Silicon Ingot"]],[[1,"Welder Mk1"]]],["Wire","Wire Drawer",[[12,"Copper Ingot"]],[[1,"Wire"]]]].map(([n,m,i,o])=>({n,m,i,o}));
+  const ITEMS=[...new Set(REC.flatMap(x=>[...x.i,...x.o].map(y=>y[1])))].sort();
+  const makers=it=>REC.filter(x=>x.o.some(y=>y[1]===it));
+  const users=it=>REC.filter(x=>x.i.some(y=>y[1]===it));
+  const PREF={"Gravel":"StoneCrush","Iron Concentrate":"HematiteCrush","Nickel Concentrate":"TaeniteCrush","Silicon Concentrate":"QuartzCrush","Titanium Concentrate":"IlmeniteCrush","Lead Concentrate":"GalenaCrush","Silver Concentrate":"AcanthiteCrush","Helium-3":"LunarRegolithCrush","Fuel Oil":"FuelOil","Enriched Uranium":"Enrichment"};
+  const LEAF=new Set(["Slag"]);
+  const best=it=>{if(LEAF.has(it))return null;const ms=makers(it);if(!ms.length)return null;
+    if(PREF[it]){const p=ms.find(x=>x.n===PREF[it]);if(p)return p;}
+    const c=ms.find(x=>/ConcentrateSmelt$/.test(x.n));if(c)return c;
+    return ms.slice().sort((a,b)=>share(b,it)-share(a,it))[0];};
+  const share=(r,it)=>{const t=r.o.reduce((s,y)=>s+y[0],0);const y=r.o.find(y=>y[1]===it);return y?y[0]/t:0;};
+  const fmt=v=>{const a=Math.abs(v);return a>=100?Math.round(v).toLocaleString():a>=10?(+v.toFixed(1)).toString():(+v.toPrecision(3)).toString();};
+  const kind=it=>{if(!makers(it).length||LEAF.has(it))return"raw";return"mid";};
+  const GROUPS=[["Raw deposits",it=>kind(it)==="raw"],["Concentrates",it=>/Concentrate$/.test(it)],["Ingots",it=>/Ingot$|^Yellowcake$/.test(it)],
+    ["Ammo",it=>/Ammo|Magazine|Rocket$/.test(it)],["Tools and suit",it=>/Mk1$|Med Kit|Suit Battery|Jetpack|Oxygen Recharge/.test(it)],
+    ["Nuclear and fuel",it=>/Uranium|Plutonium|MOX|Fuel Oil|Bitumen|Helium|Plastic|Carbon|Air Filter/.test(it)],
+    ["Building",it=>/Mix$|Cement|Gravel|Gunpowder|Saltpeter/.test(it)],["Components",()=>true]];
+  const groupOf=it=>GROUPS.find(g=>g[1](it))[0];
+  const pxList=document.getElementById("px-list"),pxQ=document.getElementById("px-q");
+  let cur="Motor";
+  const drawList=()=>{const q=pxQ.value.trim().toLowerCase();
+    pxList.innerHTML=GROUPS.map(([g])=>{const its=ITEMS.filter(it=>groupOf(it)===g&&(!q||it.toLowerCase().includes(q)));
+      return its.length?'<div class="px-grp"><b>'+esc(g)+'</b>'+its.map(it=>'<button type="button" data-it="'+esc(it)+'" aria-current="'+(it===cur)+'">'+esc(it)+'</button>').join("")+'</div>':"";}).join("")||'<p class="alt">No item matches.</p>';};
+  const tree=(it,amt,depth,seen)=>{
+    const r=depth<9&&!seen.has(it)?best(it):null;
+    const node='<div class="node '+(depth===0?"out":r?"mid":"raw")+'" data-it="'+esc(it)+'"><b><em>'+fmt(amt)+'×</em>'+esc(it)+'</b></div>';
+    if(!r)return node;
+    const per=r.o.find(y=>y[1]===it)[0],s2=new Set(seen);s2.add(it);
+    return '<div class="tr"><div class="tk">'+r.i.map(([a,n])=>tree(n,amt*a/per,depth+1,s2)).join("")+'</div><div class="tm"><span>'+esc(r.m)+'</span></div>'+node+'</div>';};
+  const show=it=>{cur=it;drawList();
+    const r=best(it),ms=makers(it),us=users(it);
+    document.getElementById("px-head").innerHTML='<div><span class="cat">'+esc(groupOf(it))+'</span><h3>'+esc(it)+'</h3><p>'+(r?'Made in the '+esc(r.m)+' from '+r.i.map(([a,n])=>fmt(a/r.o.find(y=>y[1]===it)[0])+' '+esc(n)).join(", ")+'.':LEAF.has(it)?'A by-product: it comes out of smelting and other machines.':'A raw deposit: mine it, nothing makes it.')+'</p></div>';
+    document.getElementById("px-tree").innerHTML=tree(it,1,0,new Set());
+    {const w=document.querySelector(".px-tree-wrap");w.scrollLeft=w.scrollWidth;}
+    const alts=ms.filter(x=>x!==r);
+    document.getElementById("px-more").innerHTML=
+      (alts.length?'<div class="panel brk"><span class="tag">Other ways to get it</span>'+alts.map(x=>'<p class="alt"><b>'+esc(x.m)+'</b>: '+x.i.map(([a,n])=>fmt(a)+' '+esc(n)).join(" + ")+' → '+x.o.map(([a,n])=>fmt(a)+' '+esc(n)).join(", ")+'</p>').join("")+'</div>':'')+
+      '<div class="panel brk"><span class="tag">Used to make</span>'+(us.length?'<div class="chips">'+[...new Set(us.flatMap(x=>x.o.filter(y=>!LEAF.has(y[1])&&y[1]!=="Gravel"||x.o.length===1).map(y=>y[1])))].map(n=>'<button type="button" data-it="'+esc(n)+'">'+esc(n)+'</button>').join("")+'</div>':'<p class="alt">Nothing yet. It is an end product.</p>')+'</div>';};
+  document.getElementById("prodview").addEventListener("click",e=>{const b=e.target.closest("[data-it]");if(!b)return;show(b.dataset.it);
+    if(b.closest(".px-more")||b.closest(".px-tree"))document.getElementById("px-head").scrollIntoView({block:"start"});});
+  pxQ.addEventListener("input",drawList);
+  show(cur);
+
+  // one page per mod, routed on #mod-name
+  const home=document.getElementById("home"),view=document.getElementById("modview"),hero=document.querySelector(".hero"),prod=document.getElementById("prodview");
+  const modPage=m=>{
+    const i=mods.indexOf(m),prev=mods[(i+mods.length-1)%mods.length],next=mods[(i+1)%mods.length];
+    const more=(m.more||[]).map(x=>'<li>'+x+'</li>').join("");
+    const apps=m.apps?'<div class="panel brk"><span class="tag">Apps on the screens</span><div class="apps">'+m.apps.map(a=>'<span>'+esc(a)+'</span>').join("")+'</div></div>':"";
+    const tblList=(m.tables||[]).map(tb=>({t:tb.tab||tb.t,html:'<div class="tbl"><h2>'+esc(tb.t)+'</h2><div class="scroll"><table class="stack"><thead><tr>'+tb.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+tb.rows.map(rw=>'<tr>'+rw.map((c,i)=>'<td data-l="'+esc(tb.h[i])+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'}));
+    const noteH=m.note?'<p class="note" style="margin-top:20px">'+esc(m.note)+'</p>':'';
+    const linesH=m.lines?'<div class="lines">'+m.lines.map(L=>'<div class="line brk"><div class="line-h"><h3>'+esc(L.t)+'</h3><p>'+esc(L.p)+'</p></div><div class="flow">'+L.s.map(st=>st.m?'<div class="arw"><span>'+esc(st.m)+'</span></div>':'<div class="node '+(st.k||'mid')+'"><b>'+esc(st.i)+'</b>'+(st.x?'<small>'+esc(st.x)+'</small>':'')+'</div>').join('')+'</div></div>').join('')+'<p style="margin:0"><a class="btn" href="#production">Explore every item</a></p><div class="legend"><span class="node raw"><b>Raw</b></span><span class="node mid"><b>Part-made</b></span><span class="node out"><b>Finished</b></span><span class="arw"><span>Machine</span></span></div></div>':'';
+    const vid=m.video?'<div class="yt"><iframe src="https://www.youtube.com/embed/7BOd5ILkX68" title="Eros hotel scene" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>':'';
+    const demo=m.demo?'<div class="demo"><span class="tag">Prototype · try it</span><h2>Play with the screens</h2><p style="margin:0;color:var(--muted);max-width:64ch">This is the working mock-up we designed the in-game screens with. Click tiles and buttons like the in-game pointer, right click to go back, and switch the screen size at the top.</p><div class="demo-frame"><iframe src="screens-demo.html" title="Touchscreen prototype" loading="lazy"></iframe></div><small>Best on a computer. The demo shrinks to fit narrow screens.</small></div>':"";
+    const tabs=[...(m.lines?[{t:'Production lines',html:linesH}]:[]),...tblList];
+    const tabBar=tabs.length?'<div class="tabs" role="tablist" aria-label="Sections">'+['Overview',...tabs.map(x=>x.t)].map((t,k)=>'<button type="button" role="tab" class="tab" data-t="'+k+'" aria-selected="'+(k===0)+'">'+esc(t)+'</button>').join('')+'</div>':'';
+    const tabsH=tabs.map((x,k)=>'<div class="tabp" data-p="'+(k+1)+'" hidden>'+x.html+(x.html.indexOf('class="tbl"')>=0?noteH:'')+'</div>').join('')+(tabs.length?'':noteH);
+    return '<div class="wrap"><a class="back" href="#roadmap">← Road map</a>'+
+      '<div class="mod-head"><div><span class="cat">'+esc(m.c)+' · '+code(m)+'</span><h1>'+esc(m.n)+'</h1><p>'+esc(m.d)+'</p></div><span class="state '+m.s+'">'+label[m.s]+'</span></div>'+
+      '<div class="meta"><div><span class="ml">Progress</span>'+bar(m)+'</div>'+(m.watch?'<div><span class="ml">Community mod we\'re watching</span><p>'+m.watch.map(x=>'<a href="'+x.u+'">'+esc(x.n)+'</a>').join(', ')+'</p></div>':'')+(m.insp?'<div><span class="ml">Inspired by</span><p>'+m.insp.map(x=>x.u?'<a href="'+x.u+'">'+esc(x.n)+'</a>':esc(x.n)).join(', ')+'</p></div>':'')+(m.by?'<div><span class="ml">Authors and contributors</span><p>'+esc(m.by.join(', '))+'</p></div>':'')+'</div>'+
+      (m.stats?'<div class="stats">'+m.stats.map(([n,l])=>'<div><b>'+esc(n)+'</b>'+esc(l)+'</div>').join('')+'</div>':'')+
+      tabBar+'<div class="tabp" data-p="0"><div class="mod-body"><div class="panel brk"><span class="tag">What it does</span>'+(more?'<ul>'+more+'</ul>':'<p style="margin:0;color:var(--muted)">The full page with screenshots and details lands closer to release.</p>')+'</div>'+
+      '<div style="display:grid;gap:16px">'+apps+'<div class="panel brk"><span class="tag">Status</span><p style="margin:0">'+esc(m.status||({done:"Complete and waiting for launch day with the rest of the collection.",wip:"In development now. Progress shows up in the dev log.",plan:"On the road map. Work starts after the current mods land."})[m.s])+'</p></div></div></div>'+
+      vid+demo+'</div>'+tabsH+
+      '<div class="req brk"><div><h3>Want something in '+esc(m.n)+'?</h3><p>Ideas, fixes and wishes go in the requests channel on our Discord.</p></div><a class="btn" href="https://discord.com/channels/1579283133373882490/1579891183096832224">Request a feature</a></div>'+
+      '<div class="nav-mods"><a class="back" href="#mod-'+slug(prev)+'">← '+esc(prev.n)+'</a><a class="back" href="#mod-'+slug(next)+'">'+esc(next.n)+' →</a></div></div>';
+  };
+  view.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;const k=b.dataset.t;
+    view.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+    view.querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==k);fitDemo();});
+  const route=()=>{
+    const hsh=(location.hash.slice(1)==="mod-better-stone"?"mod-real-ores":location.hash.slice(1)),m=hsh.startsWith("mod-")&&mods.find(x=>slug(x)===hsh.slice(4));
+    prod.hidden=hsh!=="production";
+    if(hsh==="production"){view.hidden=true;view.innerHTML="";home.hidden=true;hero.hidden=true;document.title="Production · SE2 Expanse Mods";window.scrollTo(0,0);return;}
+    if(m){view.innerHTML=modPage(m);view.hidden=false;home.hidden=true;hero.hidden=true;document.title=m.n+" · SE2 Expanse Mods";window.scrollTo(0,0);}
+    else{const was=home.hidden;view.hidden=true;home.hidden=false;hero.hidden=false;view.innerHTML="";document.title="SE2 Expanse Mods";
+      if(was){const t=hsh&&document.getElementById(hsh);if(t)t.scrollIntoView();else window.scrollTo(0,0);}}
+  };
+  // fit the 1360 px wide prototype into its frame
+  let demoH=1260;
+  const fitDemo=()=>{const box=view.querySelector(".demo-frame");if(!box)return;const f=box.querySelector("iframe"),k=Math.min(1,box.clientWidth/1360);
+    f.style.height=demoH+"px";f.style.transform="scale("+k+")";box.style.height=Math.ceil(demoH*k)+"px";};
+  window.addEventListener("message",e=>{const v=e.data&&e.data.se2xDemoHeight;if(typeof v==="number"&&v>200&&v<6000){demoH=Math.ceil(v);fitDemo();}});
+  const demoRO=new ResizeObserver(fitDemo);demoRO.observe(view);
+  window.addEventListener("hashchange",route);route();
+  document.getElementById("n-total").textContent=mods.length;
+  document.getElementById("n-done").textContent=mods.filter(m=>m.s==="done").length;
+  document.getElementById("n-wip").textContent=mods.filter(m=>m.s==="wip").length;
+  const words=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen","Twenty"];
+  const nSys=new Set(mods.map(m=>m.c)).size;
+  document.getElementById("n-sum").textContent=(words[mods.length]||mods.length)+" mods across "+(words[nSys]||nSys).toLowerCase()+" systems";
+
+  // hero: tactical system plot with a ship flipping mid-burn
+  const cv=document.getElementById("plot"),ctx=cv.getContext("2d");
+  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const HUD="#5ed6dc",DIM="rgba(94,214,220,",PL="#ff7a2e";
+  const bodies=[
+    {n:"",r:.1,s:4.1,p:.4,z:2,c:"#9aa7ad"},
+    {n:"",r:.17,s:1.6,p:2.1,z:3,c:"#d8c49a"},
+    {n:"Earth",r:.25,s:1,p:3.7,z:4,c:"#6fb7ff"},
+    {n:"Mars",r:.35,s:.53,p:5.2,z:3.2,c:"#e0704a"},
+    {n:"Ceres",r:.55,s:.22,p:1.2,z:2.6,c:"#c9c9c0"},
+    {n:"Jupiter",r:.9,s:.084,p:4.4,z:8,c:"#e3b98a"}
+  ];
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let belt=[],stars=[],W=0,H=0,cx=0,cy=0,R=0,narrow=false;
+  const size=()=>{
+    const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    narrow=W<760;cx=narrow?W*.5:W*.68;cy=H*(narrow?.5:.44);
+    R=narrow?Math.min(W*.62,H*1.05):Math.min(W*.6,H*1.15);
+    seed=7;belt=[];for(let i=0;i<420;i++)belt.push({a:rnd()*6.283,d:.47+rnd()*.15,z:rnd()});
+    stars=[];for(let i=0;i<160;i++)stars.push({x:rnd()*W,y:rnd()*H,z:rnd()});
+  };
+  const pos=(rr,a)=>[cx+Math.cos(a)*rr*R,cy+Math.sin(a)*rr*R*.42];
+  const draw=ms=>{
+    const t=reduce?40:ms/1000;
+    ctx.fillStyle="#05090c";ctx.fillRect(0,0,W,H);
+    for(const s of stars){ctx.fillStyle="rgba(217,231,234,"+(.15+s.z*.45)+")";ctx.fillRect(s.x,s.y,s.z*1.4+.3,s.z*1.4+.3);}
+    // grid
+    ctx.strokeStyle=DIM+".06)";ctx.lineWidth=1;ctx.beginPath();
+    for(let x=cx%64;x<W;x+=64){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+    for(let y=cy%64;y<H;y+=64){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+    ctx.stroke();
+    // orbits
+    for(const b of bodies){ctx.strokeStyle=DIM+(b.n?".32)":".18)");ctx.setLineDash(b.n==="Ceres"?[2,6]:[]);ctx.beginPath();ctx.ellipse(cx,cy,b.r*R,b.r*R*.42,0,0,6.283);ctx.stroke();}
+    ctx.setLineDash([]);
+    // belt
+    for(const p of belt){const a=p.a+t*.012*(1-p.d);const [x,y]=pos(p.d,a);ctx.fillStyle="rgba(200,210,205,"+(.18+p.z*.35)+")";ctx.fillRect(x,y,1.2,1.2);}
+    // sun
+    const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,R*.09);
+    sg.addColorStop(0,"rgba(255,244,214,1)");sg.addColorStop(.3,"rgba(255,190,110,.8)");sg.addColorStop(1,"rgba(255,122,46,0)");
+    ctx.fillStyle=sg;ctx.beginPath();ctx.arc(cx,cy,R*.09,0,6.283);ctx.fill();
+    // planets
+    const P={};
+    for(const b of bodies){
+      const a=b.p+t*.05*b.s;const [x,y]=pos(b.r,a);P[b.n]=[x,y];
+      ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(x,y,b.z,0,6.283);ctx.fill();
+      if(b.n){
+        ctx.strokeStyle=HUD;ctx.lineWidth=1;const k=b.z+6;
+        ctx.beginPath();ctx.moveTo(x-k,y-k+4);ctx.lineTo(x-k,y-k);ctx.lineTo(x-k+4,y-k);ctx.moveTo(x+k-4,y+k);ctx.lineTo(x+k,y+k);ctx.lineTo(x+k,y+k-4);ctx.stroke();
+        ctx.font="600 12px 'Chakra Petch',sans-serif";ctx.fillStyle="rgba(217,231,234,.85)";ctx.fillText(b.n.toUpperCase(),x+k+5,y-k+2);
+      }
+    }
+    // transit Earth -> Ceres with flip at midpoint
+    const [x0,y0]=P.Earth,[x1,y1]=P.Ceres;
+    const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1;
+    const qx=mx-dy/L*L*.25,qy=my+dx/L*L*.25;
+    ctx.strokeStyle="rgba(255,122,46,.55)";ctx.setLineDash([6,5]);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(qx,qy,x1,y1);ctx.stroke();ctx.setLineDash([]);
+    const u=(t%10)/10,e=u<.5?2*u*u:1-2*(1-u)*(1-u);
+    const bz=(a,b,c,s)=>(1-s)*(1-s)*a+2*(1-s)*s*b+s*s*c;
+    const sx=bz(x0,qx,x1,e),sy=bz(y0,qy,y1,e);
+    let tx=2*(1-e)*(qx-x0)+2*e*(x1-qx),ty=2*(1-e)*(qy-y0)+2*e*(y1-qy);const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+    const dir=u<.5?-1:1,len=(narrow?40:70)*(1-Math.abs(u-.5)*.6),fl=reduce?1:.85+Math.random()*.15;
+    const ex=sx+tx*dir*len*fl,ey=sy+ty*dir*len*fl;
+    const pg=ctx.createLinearGradient(sx,sy,ex,ey);
+    pg.addColorStop(0,"rgba(255,244,220,.95)");pg.addColorStop(.25,"rgba(255,170,90,.7)");pg.addColorStop(1,"rgba(255,122,46,0)");
+    ctx.strokeStyle=pg;ctx.lineWidth=3;ctx.shadowColor=PL;ctx.shadowBlur=14;
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,2.4,0,6.283);ctx.fill();
+    ctx.strokeStyle=PL;ctx.lineWidth=1;ctx.beginPath();ctx.arc(sx,sy,9,0,6.283);ctx.stroke();
+    ctx.font="600 12px 'Chakra Petch',sans-serif";ctx.fillStyle=PL;
+    ctx.fillText((u<.5?"BURN":"FLIP · DECEL")+" · 0.3 G",sx+14,sy+18);
+    // shade behind the title
+    if(!narrow){const sh=ctx.createLinearGradient(0,0,W*.62,0);sh.addColorStop(0,"rgba(5,9,12,.92)");sh.addColorStop(1,"rgba(5,9,12,0)");ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
+      const sb=ctx.createLinearGradient(0,H*.55,0,H);sb.addColorStop(0,"rgba(5,9,12,0)");sb.addColorStop(1,"rgba(5,9,12,.75)");ctx.fillStyle=sb;ctx.fillRect(0,0,W,H);}
+    else{const sb=ctx.createLinearGradient(0,H*.75,0,H);sb.addColorStop(0,"rgba(5,9,12,0)");sb.addColorStop(1,"rgba(5,9,12,1)");ctx.fillStyle=sb;ctx.fillRect(0,0,W,H);}
+    if(!reduce)requestAnimationFrame(draw);
+  };
+  const plotRO=new ResizeObserver(()=>{size();if(reduce)draw(0);});
+  plotRO.observe(cv);
+  size();requestAnimationFrame(draw);
+}
+</script>
+</body></html>
+
+</body></html>
