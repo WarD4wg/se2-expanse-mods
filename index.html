@@ -470,7 +470,12 @@ footer .wrap{display:grid;gap:10px}
       </div>
       <div class="log">
         <article class="brk">
-          <div class="hdr"><time>Dev log 03 · Epstein Drive</time><span>Msg received · priority</span></div>
+          <div class="hdr"><time>Dev log 04 · RP Character &amp; Inventory</time><span>Msg received · priority</span></div>
+          <h3>Wear what you carry</h3>
+          <p>Clothing is now gear you put on, and it decides your pockets, slots and carry weight. The new Gear tab has a paper doll and drag and drop grids, and it's being tested in game now. <a href="#mod-rp-character">Read more</a></p>
+        </article>
+        <article class="brk">
+          <div class="hdr"><time>Dev log 03 · Epstein Drive</time><span>Msg received</span></div>
           <h3>The drive flies</h3>
           <p>The Epstein Drive is functionally complete. Thrust, fuel and plume all work in-game. It's now waiting on final models before reveal.</p>
         </article>
@@ -660,6 +665,28 @@ footer .wrap{display:grid;gap:10px}
     {n:"Recipe Merger",c:"Industry",s:"wip",pn:"Being built now",d:"One row per product in the smelter instead of a separate recipe for every ore, concentrate and mineral. It picks the best source you have in stock.",
      more:["<b>One row per product</b>, such as <i>IRON INGOT \u00b7 4 sources</i>, grouped automatically by main output","<b>Up to 4 sources per ingot</b>: generic ore (60% yield), concentrate (95%), the named mineral, and Taenite for iron","<b>AUTO source</b> by default: uses the best-yield source that has stock (concentrate, then ore, then mineral)","<b>Source chips</b> let you lock a row to one source","<b>Never stalls</b>: in assign mode a machine that runs dry switches to another source with stock","<b>Byproducts shown</b>: two-metal recipes are tagged, such as <i>+ Nickel</i>","<b>Multiplayer ready</b>: runs on the server, uses the game's own saved queue, and stores the AUTO or locked choice on the machine itself, so every player sees the same thing","<b>Light on performance</b>: grouping is worked out once per machine type and cached","Built into the Touchscreen LCDs plugin, because SE2 recipes have fixed inputs and can't be merged in mod files alone"],
      status:"In progress. Plan approved and being built."},
+    {n:"RP Character & Inventory",id:"rp-character",c:"Roleplay",s:"wip",pn:"Being built now, tested in game",d:"Wear your gear. Clothing, backpacks and pockets decide what you can carry, managed by hand in a survival-style inventory with a paper doll and drag and drop grids.",
+     more:["<b>Clothing you wear</b>: suits, jackets, trousers and backpacks are real items you put on and take off","<b>Gear tab</b> in the character screen: a paper doll with a slot for each piece, and pocket grids you drag items around in","<b>What you wear is what you carry</b>: each piece adds pocket space, slots and carry weight, so a jumpsuit and a full rig play differently","<b>No backpack, no jetpack</b>: the jetpack comes with the backpack, with specialist packs planned","<b>Hands</b>: left and right hand boxes show what you are holding from the toolbar","<b>Drops stay whole</b>: a dropped backpack lies on the ground as one item with its contents inside, ready to be picked up again","<b>Nearby column</b> lists loose items and dropped bags around you","<b>Saves properly</b>: worn gear and its contents come back when you load","<b>Suit locker</b>: a rack block to store and show off your outfits","Ores and components stay in the normal inventory list, so building and mining work as before"],
+     tables:[
+      {t:"Working now",h:["Feature","Notes"],rows:[
+        ["Wearable clothing","Clothing pieces are items that go on and off the character"],
+        ["Gear tab","Paper doll slot list and drag and drop pocket grids"],
+        ["Carry weight","Set by what you wear, enforced and shown on screen"],
+        ["Slot limits","Set by what you wear"],
+        ["Backpack and jetpack","No backpack means no jetpack"],
+        ["Hands","Left and right hand boxes follow the toolbar"],
+        ["Dropped containers","Show as one item, open them to see inside"],
+        ["Saving","Worn gear and its contents persist through save and load"]]},
+      {t:"Planned",h:["Feature","Notes"],rows:[
+        ["Over-encumbered","Max weight depends on gravity, so you can haul more in zero g"],
+        ["Stamina and strength","Body stats that change what you can carry and how fast"],
+        ["Exo enhancements","Exosuits that raise your limits"],
+        ["Hold F actions","Radial menu to open, wear or eat an item in the world"],
+        ["Open and closed containers","Open containers show their contents and can be looted by other factions"],
+        ["Drag to equip","Drop an item into your hands to hold it"],
+        ["Specialist backpacks","Packs built for different jobs"]]}],
+     note:"In development. Features are tested in game as they land and may change before release. Looks get polished after the function is done.",
+     status:"In progress. Being built and tested in game now. Function first, polish later."},
     {n:"Touchscreen LCDs & Smart Widgets",pct:100,pn:"Looking for widget ideas",insp:[{n:"MMaster's Automatic LCDs 2 by MMaster",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=407158161"}],id:"touchscreens",c:"Scripts",s:"done",demo:true,d:"Hand-operated touchscreens, smart widgets and a multiscreen manager. Performance tuned and ready for the multiplayer port.",status:"Built and performance tuned. The multiplayer port is ready to go as soon as SE2 ships multiplayer.",more:["<b>Look and touch</b>: work any LCD by hand with the in-game pointer, scroll and type with a real keyboard","<b>Smart widgets</b> in tiles, with the same layout and navigation on every screen","<b>Multiscreen manager</b>: set up every screen on a seat or bridge from one main screen","<b>Data scopes</b>: this grid, sub grids, docked ships or everything","<b>Quotas and filters</b> so cargo and production widgets show what you care about","<b>Faction styles</b>: Belter, Standard and Eros themes, with more easy to add","<b>Fast</b>: redraws only what changed, tuned for 100+ screens on one server"],apps:["Power switch","Door control","Battery mode","Tank mode","Connector","Power overview","Batteries","Gas tanks","Gas production","Cargo fill","Cargo mass","Item finder","Reserves","Shortages","Production queue","Block monitor","Alerts","Lights","Flight status","Thrust ratios","Docked ships","Clock","Notices"]},
     {n:"Docked Ship Info",c:"Scripts",s:"done",pct:100,pn:"Looking for widget ideas",d:"See the state of every ship docked to your station. Built into the touchscreen widgets as the Docked Ships app.",status:"Complete as part of Touchscreen LCDs & Smart Widgets. Open the Docked Ships app on any screen."}
   ];
