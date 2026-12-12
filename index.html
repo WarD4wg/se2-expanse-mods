@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SE2 Expanse Mods</title>
-<meta name="claude:search" content="Hub page for the SE2 Expanse Mods collection, a set of Space Engineers 2 mods inspired by The Expanse. Visitors browse a road map of the mods with a page for each, play with a touchscreen LCD prototype, see community mods being considered, read the dev log and find community links. Styled like a ship's tactical console, with an animated solar system plot, bracketed HUD panels and drive-orange accents.">
+<meta name="claude:search" content="Hub page for the SE2 Expanse Mods collection, a set of Space Engineers 2 mods inspired by The Expanse. Visitors browse a road map of the mods with a page for each, play with a touchscreen LCD prototype, see community mods being considered, read about the roleplay factions (three races and their corps), read the dev log and find community links. Styled like a ship's tactical console, with an animated solar system plot, bracketed HUD panels and drive-orange accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600;700&family=Barlow:wght@400;500;600&family=Permanent+Marker&display=swap">
@@ -345,6 +345,38 @@ footer .wrap{display:grid;gap:10px}
   .roster li{grid-template-columns:1fr}
   .mark small{display:none}
 }
+
+/* Factions page */
+.fx-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-bottom:56px}
+.fx-tiers div{padding:24px;display:grid;gap:8px;align-content:start}
+.fx-tiers .n{font-family:var(--ui);font-size:13px;color:var(--hud-dim);letter-spacing:.1em}
+.fx-tiers h3{font-size:22px;color:var(--plume-hot)}
+.fx-tiers p{margin:0;color:var(--muted);font-size:16px}
+.fx-race{--rc:var(--hud);margin-bottom:64px}
+.fx-race[data-r=belter]{--rc:#f2c12e}.fx-race[data-r=martian]{--rc:#e2543c}.fx-race[data-r=earther]{--rc:#5aa0eb}
+.fx-banner{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover;border:1px solid var(--line);border-bottom:3px solid var(--rc);background:var(--hull)}
+.fx-rhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:end;margin:20px 0 18px}
+.fx-rhead h3{font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,36px);color:var(--rc)}
+.fx-rhead p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+.fx-rhead .motto{font-family:var(--ui);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-size:14px;text-align:right}
+.fx-corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.fx-corp{padding:20px;display:grid;grid-template-rows:auto auto 1fr;gap:10px;align-content:start}
+.fx-corp .logo{height:84px;display:flex;align-items:center}
+.fx-corp .logo img{max-height:84px;max-width:100%;object-fit:contain}
+.fx-corp .logo .ph{width:84px;height:84px;border-radius:50%;border:2px dashed var(--rc);display:grid;place-items:center;font:600 20px var(--ui);letter-spacing:.08em;color:var(--rc)}
+.fx-corp h4{margin:0;font:600 20px/1.15 var(--ui);text-transform:uppercase;letter-spacing:.04em}
+.fx-corp h4 small{display:block;font-size:12px;letter-spacing:.12em;color:var(--rc);margin-bottom:4px}
+.fx-corp p{margin:0;color:var(--muted);font-size:16px}
+.fx-corp.start{border-color:var(--rc)}
+.fx-indie{padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:center;margin-bottom:40px}
+.fx-indie h3{font-family:var(--display);font-weight:400;font-size:clamp(22px,3vw,32px);color:var(--plume-hot)}
+.fx-indie p{margin:8px 0 0;color:var(--muted);max-width:64ch}
+.fx-teaser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fx-teaser a{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);background:var(--hull)}
+.fx-teaser a:hover{border-color:var(--line-hi)}
+.fx-teaser img{display:block;width:100%;height:auto;aspect-ratio:8/3;object-fit:cover}
+.fx-teaser span{display:block;padding:12px 16px;font:600 15px var(--ui);letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:760px){.fx-rhead,.fx-indie{grid-template-columns:1fr}.fx-rhead .motto{text-align:left}.fx-teaser{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -359,6 +391,7 @@ footer .wrap{display:grid;gap:10px}
     <nav aria-label="Sections">
       <a href="#roadmap">Road map</a>
       <a href="#production">Production</a>
+      <a href="#factions">Factions</a>
       <a href="#screens">Touchscreens</a>
       <a href="#log">Dev log</a>
       <a href="#comms">Community</a>
@@ -411,6 +444,22 @@ footer .wrap{display:grid;gap:10px}
       </div>
       <div class="filters" role="group" aria-label="Filter road map by system" id="filters"></div>
       <div class="lanes" id="lanes"></div>
+    </div>
+  </section>
+
+  <section id="factions-home">
+    <div class="wrap">
+      <div class="head">
+        <span class="tag">Roleplay</span>
+        <h2>Pick your side</h2>
+        <p>Three races, each with its own corps, and Independents who answer to no one. Born to a world, signed to a corp.</p>
+      </div>
+      <div class="fx-teaser">
+        <a href="#factions"><img src="img/factions/race-belter.webp" alt="" loading="lazy" width="1600" height="600"><span>Belter</span></a>
+        <a href="#factions"><img src="img/factions/race-martian.webp" alt="" loading="lazy" width="1600" height="600"><span>Martian</span></a>
+        <a href="#factions"><img src="img/factions/race-earther.webp" alt="" loading="lazy" width="1600" height="600"><span>Earther</span></a>
+      </div>
+      <div class="cta" style="margin-top:20px"><a class="btn" href="#factions">See the factions</a></div>
     </div>
   </section>
 
@@ -539,6 +588,41 @@ footer .wrap{display:grid;gap:10px}
       </div>
     </div>
     <p class="note" style="margin-top:24px">Built from the recipe files in the current mod. Amounts show what one unit needs, following the best route (crush, then smelt). Slag and gravel come out of many machines as by-products.</p>
+  </div>
+</section>
+<section id="factview" hidden>
+  <div class="wrap">
+    <a class="back" href="#factions-home">← Home</a>
+    <div class="head" style="margin-top:8px">
+      <span class="tag">Factions</span>
+      <h2>Born to a world. Signed to a corp.</h2>
+      <p>Every Engineer in SE2 Expanse has two loyalties: the race you were born to, and the corp you work for. Then there's the one you build yourself.</p>
+    </div>
+    <div class="fx-tiers">
+      <div class="brk"><span class="n">LAYER 1</span><h3>Your race</h3><p>Where you were born: the Belt, Mars or Earth. It's fixed at birth and you can't change it.</p></div>
+      <div class="brk"><span class="n">LAYER 2</span><h3>Your corp</h3><p>Every Engineer starts as a citizen of their race, then signs with a corp that has its own trade.</p></div>
+      <div class="brk"><span class="n">LAYER 3</span><h3>Your own corp</h3><p>Start one with your crew, pick its trade, and team up with others for what you can't do alone. Alliances? That's just Space Engineers.</p></div>
+    </div>
+    <article class="fx-race" data-r="belter" id="fx-belter">
+      <img class="fx-banner" src="img/factions/race-belter.webp" alt="Belter race banner" loading="lazy" width="1600" height="600">
+      <div class="fx-rhead"><div><span class="tag">Race · The Belt</span><h3>Belter</h3><p>Born in the low g of the Belt. Tall, tough, and nobody's servant.</p></div><span class="motto">Remember the Cant. Beltalowda stand together.</span></div>
+      <div class="fx-corps"><div class="fx-corp brk start"><div class="logo"><img src="img/factions/logo-opa.webp" alt="OPA logo" loading="lazy"></div><h4><small>Citizen · starter</small>OPA</h4><p>The citizens' union. Every Belter is born owing it something, and most pay.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-tycho.webp" alt="Tycho logo" loading="lazy"></div><h4><small>Corp · shipwrights</small>Tycho</h4><p>The shipyard that built the generation ship, and the best engineers in the Belt. Fair prices, long waiting lists.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-free-navy.webp" alt="Free Navy logo" loading="lazy"></div><h4><small>Corp · raiders</small>Free Navy</h4><p>The Belt's sharpest knife. Fast raiders, fast tempers. Inners call them pirates; they call themselves the answer.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-beratnas-gas.webp" alt="Beratnas Gas logo" loading="lazy"></div><h4><small>Corp · gas and ice</small>Beratnas Gas</h4><p>Miners and haulers of gas and ice. If you breathed today, a Beratnas tanker probably carried it.</p></div></div>
+    </article>
+    <article class="fx-race" data-r="martian" id="fx-martian">
+      <img class="fx-banner" src="img/factions/race-martian.webp" alt="Martian race banner" loading="lazy" width="1600" height="600">
+      <div class="fx-rhead"><div><span class="tag">Race · Mars</span><h3>Martian</h3><p>Raised under domes, working for the day Mars turns green.</p></div><span class="motto">One day, a green Mars.</span></div>
+      <div class="fx-corps"><div class="fx-corp brk start"><div class="logo"><img src="img/factions/logo-mcr.webp" alt="MCR logo" loading="lazy"></div><h4><small>Citizen · starter</small>MCR</h4><p>The citizens of the Republic, raised under domes on the promise of a green sky.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-mcrn.webp" alt="MCRN logo" loading="lazy"></div><h4><small>Corp · navy</small>MCRN</h4><p>The Navy. Best ships, best drills, the least patience.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-hillman.webp" alt="Hillman logo" loading="lazy"></div><h4><small>Corp · terraforming</small>Hillman</h4><p>The terraformers. Soil, crops, air and water: the long dream, one hectare at a time.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-proserpina.webp" alt="Proserpina Starworks logo" loading="lazy"></div><h4><small>Corp · shipyards</small>Proserpina Starworks</h4><p>The shipyards and foundries that keep the Navy flying.</p></div></div>
+    </article>
+    <article class="fx-race" data-r="earther" id="fx-earther">
+      <img class="fx-banner" src="img/factions/race-earther.webp" alt="Earther race banner" loading="lazy" width="1600" height="600">
+      <div class="fx-rhead"><div><span class="tag">Race · Earth</span><h3>Earther</h3><p>From the cradle of humanity, where everything has a price.</p></div><span class="motto">Earth provides. Order and prosperity.</span></div>
+      <div class="fx-corps"><div class="fx-corp brk start"><div class="logo"><img src="img/factions/logo-un.webp" alt="UN logo" loading="lazy"></div><h4><small>Citizen · starter</small>UN</h4><p>The citizens of Earth, thirty billion people and one vote each, in theory.</p></div><div class="fx-corp brk"><div class="logo"><span class="ph" aria-hidden="true">UNN</span></div><h4><small>Corp · fleet</small>UNN</h4><p>The oldest fleet in the system. Big hulls, big guns, slow to start.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-star-helix.webp" alt="Star Helix logo" loading="lazy"></div><h4><small>Corp · security</small>Star Helix</h4><p>Station security for hire. They keep the peace on Ceres, for whoever pays the contract.</p></div><div class="fx-corp brk"><div class="logo"><img src="img/factions/logo-pur-kleen.webp" alt="Pur &amp; Kleen logo" loading="lazy"></div><h4><small>Corp · supply</small>Pur &amp; Kleen</h4><p>Water, ice and supply. Every thirsty station is a customer.</p></div></div>
+    </article>
+    <div class="fx-indie brk" id="fx-independent">
+      <div><span class="tag">Not a race</span><h3>Independents</h3><p>Born anywhere, signed to no one. Independents have no starter corp: they keep their own counsel and work for whoever pays. Any Engineer can go independent.</p></div>
+    </div>
+    <div class="req brk"><div><h3>Found your own corp</h3><p>Start a corp with your crew on our Discord, pick a trade and make a name for it. Character bios and corps live in the roleplay channels.</p></div><a class="btn" href="https://discord.gg/6DXJWHvVxT">Join the Discord</a></div>
+    <p class="note" style="margin-top:24px">How corps and their trades work in game (specialisations, unlocks, schematics) is still being designed. Expect this page to change.</p>
   </div>
 </section>
 </main>
@@ -756,7 +840,7 @@ footer .wrap{display:grid;gap:10px}
   show(cur);
 
   // one page per mod, routed on #mod-name
-  const home=document.getElementById("home"),view=document.getElementById("modview"),hero=document.querySelector(".hero"),prod=document.getElementById("prodview");
+  const home=document.getElementById("home"),view=document.getElementById("modview"),hero=document.querySelector(".hero"),prod=document.getElementById("prodview");const fact=document.getElementById("factview");
   const modPage=m=>{
     const i=mods.indexOf(m),prev=mods[(i+mods.length-1)%mods.length],next=mods[(i+1)%mods.length];
     const more=(m.more||[]).map(x=>'<li>'+x+'</li>').join("");
@@ -785,6 +869,8 @@ footer .wrap{display:grid;gap:10px}
   const route=()=>{
     const hsh=(location.hash.slice(1)==="mod-better-stone"?"mod-real-ores":location.hash.slice(1)),m=hsh.startsWith("mod-")&&mods.find(x=>slug(x)===hsh.slice(4));
     prod.hidden=hsh!=="production";
+    fact.hidden=hsh!=="factions";
+    if(hsh==="factions"){view.hidden=true;view.innerHTML="";home.hidden=true;hero.hidden=true;document.title="Factions · SE2 Expanse Mods";window.scrollTo(0,0);return;}
     if(hsh==="production"){view.hidden=true;view.innerHTML="";home.hidden=true;hero.hidden=true;document.title="Production · SE2 Expanse Mods";window.scrollTo(0,0);return;}
     if(m){view.innerHTML=modPage(m);view.hidden=false;home.hidden=true;hero.hidden=true;document.title=m.n+" · SE2 Expanse Mods";window.scrollTo(0,0);}
     else{const was=home.hidden;view.hidden=true;home.hidden=false;hero.hidden=false;view.innerHTML="";document.title="SE2 Expanse Mods";
