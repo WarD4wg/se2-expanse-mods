@@ -519,6 +519,11 @@ footer .wrap{display:grid;gap:10px}
       </div>
       <div class="log">
         <article class="brk">
+          <div class="hdr"><time>Dev log 05 · RP Character &amp; Inventory</time><span>Msg received · priority</span></div>
+          <h3>You are what you wear</h3>
+          <p>The Gear tab is in. Helmet, top, legs, backpack, rig and belt are real items you put on, and they decide what you can do and carry: no backpack, no jetpack. Every garment brings its own shaped pockets, two shoulder slots sit on keys 1 and 2, and the ground is right there to drag from. Built on the game's own inventories and toolbar, with just 16 small hooks. <a href="#mod-rp-character">See the screenshot</a></p>
+        </article>
+        <article class="brk">
           <div class="hdr"><time>Dev log 04 · RP Character &amp; Inventory</time><span>Msg received · priority</span></div>
           <h3>Wear what you carry</h3>
           <p>Clothing is now gear you put on, and it decides your pockets, slots and carry weight. The new Gear tab has a paper doll and drag and drop grids, and it's being tested in game now. <a href="#mod-rp-character">Read more</a></p>
@@ -749,17 +754,23 @@ footer .wrap{display:grid;gap:10px}
     {n:"Recipe Merger",c:"Industry",s:"wip",pn:"Being built now",d:"One row per product in the smelter instead of a separate recipe for every ore, concentrate and mineral. It picks the best source you have in stock.",
      more:["<b>One row per product</b>, such as <i>IRON INGOT \u00b7 4 sources</i>, grouped automatically by main output","<b>Up to 4 sources per ingot</b>: generic ore (60% yield), concentrate (95%), the named mineral, and Taenite for iron","<b>AUTO source</b> by default: uses the best-yield source that has stock (concentrate, then ore, then mineral)","<b>Source chips</b> let you lock a row to one source","<b>Never stalls</b>: in assign mode a machine that runs dry switches to another source with stock","<b>Byproducts shown</b>: two-metal recipes are tagged, such as <i>+ Nickel</i>","<b>Multiplayer ready</b>: runs on the server, uses the game's own saved queue, and stores the AUTO or locked choice on the machine itself, so every player sees the same thing","<b>Light on performance</b>: grouping is worked out once per machine type and cached","Built into the Touchscreen LCDs plugin, because SE2 recipes have fixed inputs and can't be merged in mod files alone"],
      status:"In progress. Plan approved and being built."},
-    {n:"RP Character & Inventory",id:"rp-character",c:"Roleplay",s:"wip",pn:"Being built now, tested in game",d:"Wear your gear. Clothing, backpacks and pockets decide what you can carry, managed by hand in a survival-style inventory with a paper doll and drag and drop grids.",
-     more:["<b>Clothing you wear</b>: suits, jackets, trousers and backpacks are real items you put on and take off","<b>Gear tab</b> in the character screen: a paper doll with a slot for each piece, and pocket grids you drag items around in","<b>What you wear is what you carry</b>: each piece adds pocket space, slots and carry weight, so a jumpsuit and a full rig play differently","<b>No backpack, no jetpack</b>: the jetpack comes with the backpack, with specialist packs planned","<b>Hands</b>: left and right hand boxes show what you are holding from the toolbar","<b>Drops stay whole</b>: a dropped backpack lies on the ground as one item with its contents inside, ready to be picked up again","<b>Nearby column</b> lists loose items and dropped bags around you","<b>Saves properly</b>: worn gear and its contents come back when you load","<b>Suit locker</b>: a rack block to store and show off your outfits","Ores and components stay in the normal inventory list, so building and mining work as before"],
+    {n:"RP Character & Inventory",id:"rp-character",c:"Roleplay",s:"wip",pn:"Gear tab working, tested in game",d:"You are what you wear. Helmet, top, legs, backpack, rig and belt are real items you put on, and they decide what you can do and carry, all managed by hand on a paper doll with shaped pocket grids.",
+     shot:{src:"img/gear-tab.webp",cap:"The Gear tab in game",alt:"The Gear tab: paper doll slots, shoulder slots, hands, shaped pockets per garment, backpack grid and items on the ground"},
+     stats:[["6","Gear slots you wear"],["2 + 2","Shoulders and hands"],["16","Small game hooks"],["1","gear.json to add your own"]],
+     more:["<b>You are what you wear</b>: helmet, top, legs, backpack, rig and belt are real items you put on and take off, and the body shows them","<b>No backpack, no jetpack</b>: the jetpack comes with the backpack","<b>Shaped pockets</b>: every garment brings its own pockets in their real shapes, so a jumpsuit and a full rig play differently","<b>Carry weight and slots</b> come from what you wear, enforced and shown on screen","<b>Shoulders and hands</b>: two shoulder slots on keys 1 and 2 to draw and sling, and big tools take both hands","<b>Backpack is storage, not quick access</b>: it holds the most, but a tool packed away in it is out of reach","<b>On the ground</b>: loose items, dropped bags and containers nearby show beside you, drag straight in and out, F on a dropped bag opens it","<b>Death drops one pack</b> with everything you carried, using the game's own container and GPS marker","<b>Add your own gear</b>: modders ship a gear.json with their mod to add clothing pieces, model parts and pockets, as data","<b>Built on the game</b>: the game's own inventories, toolbar, pick-up, drop, icons and sounds, with just 16 small hooks where the game has nothing yet, each one switching itself off safely if an update breaks it"],
      tables:[
       {t:"Working now",h:["Feature","Notes"],rows:[
-        ["Wearable clothing","Clothing pieces are items that go on and off the character"],
-        ["Gear tab","Paper doll slot list and drag and drop pocket grids"],
-        ["Carry weight","Set by what you wear, enforced and shown on screen"],
-        ["Slot limits","Set by what you wear"],
+        ["Wearable gear","Helmet, top, legs, backpack, rig and belt go on and off and show on the body"],
+        ["Gear tab","Paper doll, shaped pocket grids per garment, backpack grid and the ground in one screen"],
+        ["Carry weight and slots","Set by what you wear, enforced and shown on screen"],
         ["Backpack and jetpack","No backpack means no jetpack"],
-        ["Hands","Left and right hand boxes follow the toolbar"],
-        ["Dropped containers","Show as one item, open them to see inside"],
+        ["Shoulders","Two shoulder slots on keys 1 and 2: draw, sling and swap"],
+        ["Hands","One box for what you hold; big tools take both hands"],
+        ["Reach","A tool packed in the backpack can't be used until you take it out"],
+        ["Ground and containers","Drag to and from the ground; F on a dropped bag opens it on the Gear tab"],
+        ["Death pack","Everything you carried drops in one pack with a GPS marker"],
+        ["Item pictures","The game's own icons; clothing icons rendered from the character models"],
+        ["Modder gear files","A gear.json in a mod adds its own pieces, parts and pockets"],
         ["Saving","Worn gear and its contents persist through save and load"]]},
       {t:"Planned",h:["Feature","Notes"],rows:[
         ["Over-encumbered","Max weight depends on gravity, so you can haul more in zero g"],
@@ -767,10 +778,12 @@ footer .wrap{display:grid;gap:10px}
         ["Exo enhancements","Exosuits that raise your limits"],
         ["Hold F actions","Radial menu to open, wear or eat an item in the world"],
         ["Open and closed containers","Open containers show their contents and can be looted by other factions"],
-        ["Drag to equip","Drop an item into your hands to hold it"],
+        ["Magboots","Magnetic boots as wearable gear"],
+        ["More slots","Face, armour, socks and shoes"],
+        ["Live 3D character","Your own character in the paper doll in place of the outline"],
         ["Specialist backpacks","Packs built for different jobs"]]}],
      note:"In development. Features are tested in game as they land and may change before release. Looks get polished after the function is done.",
-     status:"In progress. Being built and tested in game now. Function first, polish later."},
+     status:"In progress. The Gear tab works and is tested in game. Function first, polish later."},
     {n:"Touchscreen LCDs & Smart Widgets",pct:100,pn:"Looking for widget ideas",insp:[{n:"MMaster's Automatic LCDs 2 by MMaster",u:"https://steamcommunity.com/sharedfiles/filedetails/?id=407158161"}],id:"touchscreens",c:"Scripts",s:"done",demo:true,d:"Hand-operated touchscreens, smart widgets and a multiscreen manager. Performance tuned and ready for the multiplayer port.",status:"Built and performance tuned. The multiplayer port is ready to go as soon as SE2 ships multiplayer.",more:["<b>Look and touch</b>: work any LCD by hand with the in-game pointer, scroll and type with a real keyboard","<b>Smart widgets</b> in tiles, with the same layout and navigation on every screen","<b>Multiscreen manager</b>: set up every screen on a seat or bridge from one main screen","<b>Data scopes</b>: this grid, sub grids, docked ships or everything","<b>Quotas and filters</b> so cargo and production widgets show what you care about","<b>Faction styles</b>: Belter, Standard and Eros themes, with more easy to add","<b>Fast</b>: redraws only what changed, tuned for 100+ screens on one server"],apps:["Power switch","Door control","Battery mode","Tank mode","Connector","Power overview","Batteries","Gas tanks","Gas production","Cargo fill","Cargo mass","Item finder","Reserves","Shortages","Production queue","Block monitor","Alerts","Lights","Flight status","Thrust ratios","Docked ships","Clock","Notices"]},
     {n:"Docked Ship Info",c:"Scripts",s:"done",pct:100,pn:"Looking for widget ideas",d:"See the state of every ship docked to your station. Built into the touchscreen widgets as the Docked Ships app.",status:"Complete as part of Touchscreen LCDs & Smart Widgets. Open the Docked Ships app on any screen."}
   ];
@@ -848,6 +861,7 @@ footer .wrap{display:grid;gap:10px}
     const tblList=(m.tables||[]).map(tb=>({t:tb.tab||tb.t,html:'<div class="tbl"><h2>'+esc(tb.t)+'</h2><div class="scroll"><table class="stack"><thead><tr>'+tb.h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+tb.rows.map(rw=>'<tr>'+rw.map((c,i)=>'<td data-l="'+esc(tb.h[i])+'">'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'}));
     const noteH=m.note?'<p class="note" style="margin-top:20px">'+esc(m.note)+'</p>':'';
     const linesH=m.lines?'<div class="lines">'+m.lines.map(L=>'<div class="line brk"><div class="line-h"><h3>'+esc(L.t)+'</h3><p>'+esc(L.p)+'</p></div><div class="flow">'+L.s.map(st=>st.m?'<div class="arw"><span>'+esc(st.m)+'</span></div>':'<div class="node '+(st.k||'mid')+'"><b>'+esc(st.i)+'</b>'+(st.x?'<small>'+esc(st.x)+'</small>':'')+'</div>').join('')+'</div></div>').join('')+'<p style="margin:0"><a class="btn" href="#production">Explore every item</a></p><div class="legend"><span class="node raw"><b>Raw</b></span><span class="node mid"><b>Part-made</b></span><span class="node out"><b>Finished</b></span><span class="arw"><span>Machine</span></span></div></div>':'';
+    const shotH=m.shot?'<figure class="shot brk" style="margin:0 0 28px"><img src="'+esc(m.shot.src)+'" alt="'+esc(m.shot.alt)+'" loading="lazy"><figcaption class="shot-cap"><span>'+esc(m.shot.cap)+'</span></figcaption></figure>':'';
     const vid=m.video?'<div class="yt"><iframe src="https://www.youtube.com/embed/7BOd5ILkX68" title="Eros hotel scene" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>':'';
     const demo=m.demo?'<div class="demo"><span class="tag">Prototype · try it</span><h2>Play with the screens</h2><p style="margin:0;color:var(--muted);max-width:64ch">This is the working mock-up we designed the in-game screens with. Click tiles and buttons like the in-game pointer, right click to go back, and switch the screen size at the top.</p><div class="demo-frame"><iframe src="screens-demo.html" title="Touchscreen prototype" loading="lazy"></iframe></div><small>Best on a computer. The demo shrinks to fit narrow screens.</small></div>':"";
     const tabs=[...(m.lines?[{t:'Production lines',html:linesH}]:[]),...tblList];
@@ -856,7 +870,7 @@ footer .wrap{display:grid;gap:10px}
     return '<div class="wrap"><a class="back" href="#roadmap">← Road map</a>'+
       '<div class="mod-head"><div><span class="cat">'+esc(m.c)+' · '+code(m)+'</span><h1>'+esc(m.n)+'</h1><p>'+esc(m.d)+'</p></div><span class="state '+m.s+'">'+label[m.s]+'</span></div>'+
       '<div class="meta"><div><span class="ml">Progress</span>'+bar(m)+'</div>'+(m.watch?'<div><span class="ml">Community mod we\'re watching</span><p>'+m.watch.map(x=>'<a href="'+x.u+'">'+esc(x.n)+'</a>').join(', ')+'</p></div>':'')+(m.insp?'<div><span class="ml">Inspired by</span><p>'+m.insp.map(x=>x.u?'<a href="'+x.u+'">'+esc(x.n)+'</a>':esc(x.n)).join(', ')+'</p></div>':'')+(m.by?'<div><span class="ml">Authors and contributors</span><p>'+esc(m.by.join(', '))+'</p></div>':'')+'</div>'+
-      (m.stats?'<div class="stats">'+m.stats.map(([n,l])=>'<div><b>'+esc(n)+'</b>'+esc(l)+'</div>').join('')+'</div>':'')+
+      shotH+(m.stats?'<div class="stats">'+m.stats.map(([n,l])=>'<div><b>'+esc(n)+'</b>'+esc(l)+'</div>').join('')+'</div>':'')+
       tabBar+'<div class="tabp" data-p="0"><div class="mod-body"><div class="panel brk"><span class="tag">What it does</span>'+(more?'<ul>'+more+'</ul>':'<p style="margin:0;color:var(--muted)">The full page with screenshots and details lands closer to release.</p>')+'</div>'+
       '<div style="display:grid;gap:16px">'+apps+'<div class="panel brk"><span class="tag">Status</span><p style="margin:0">'+esc(m.status||({done:"Complete and waiting for launch day with the rest of the collection.",wip:"In development now. Progress shows up in the dev log.",plan:"On the road map. Work starts after the current mods land."})[m.s])+'</p></div></div></div>'+
       vid+demo+'</div>'+tabsH+
